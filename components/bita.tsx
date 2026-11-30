@@ -297,28 +297,28 @@ export default function Bita() {
           setError("");
           setAbierto(true);
         }}
-        className="fixed right-6 bottom-6 z-[25] inline-flex min-h-12 items-center gap-2 rounded-full border border-primary bg-primary py-0 pr-4 pl-2 text-meta font-bold text-primary-foreground shadow-[0_10px_28px_rgb(17_18_15/0.2)] max-[760px]:right-4 max-[760px]:bottom-[calc(16px+env(safe-area-inset-bottom))]"
+        className="fixed right-6 bottom-6 z-[25] inline-flex min-h-12 items-center gap-2 rounded-pill border border-primary bg-primary py-0 pr-4 pl-2 text-meta font-bold text-primary-foreground shadow-[0_10px_28px_rgb(17_18_15/0.2)] max-[760px]:right-4 max-[760px]:bottom-[calc(16px+env(safe-area-inset-bottom))]"
       >
         <BitaAvatar size={30} thinking={enviando} />
         {NOMBRE_DE_BITA}
       </button>
     );
 
-  const etiqueta = "m-0 mb-2 text-xs font-bold tracking-wide !text-muted uppercase";
+  const etiqueta = "m-0 mb-2 text-caption leading-[var(--db-leading-ui)] font-bold tracking-wide !text-muted uppercase";
   return (
     <section
       id={panelId}
       role="dialog"
       aria-label={`${NOMBRE_DE_BITA}, asistente de Daybook Travel`}
       onKeyDown={alTeclearPanel}
-      className="fixed right-6 bottom-6 z-[40] flex h-[min(720px,calc(100dvh-48px))] w-[min(440px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border border-line bg-surface text-foreground shadow-[0_24px_64px_rgb(17_18_15/0.28)] max-[760px]:inset-0 max-[760px]:h-dvh max-[760px]:w-full max-[760px]:rounded-none max-[760px]:border-0"
+      className="fixed right-6 bottom-6 z-[40] flex h-[min(720px,calc(100dvh-48px))] w-[min(440px,calc(100vw-32px))] flex-col overflow-hidden rounded-lg border border-line bg-surface text-foreground shadow-[0_24px_64px_rgb(17_18_15/0.28)] max-[760px]:inset-0 max-[760px]:h-dvh max-[760px]:w-full max-[760px]:rounded-none max-[760px]:border-0"
     >
       <header className="flex items-center justify-between gap-3 bg-[#1c1d1a] py-3 pr-2 pl-4 text-[#f3efe4] max-[760px]:pt-[max(12px,env(safe-area-inset-top))]">
         <div className="flex min-w-0 items-center gap-3">
           <BitaAvatar size={40} thinking={enviando} />
           <div className="min-w-0">
-            <h2 className="m-0 text-base leading-tight font-bold !text-[#f3efe4]">{NOMBRE_DE_BITA}</h2>
-            <small className="block text-xs text-[#f3efe4]/70">Viajes, compras y costos</small>
+            <h2 className="m-0 text-emphasis leading-tight font-bold !text-[#f3efe4]">{NOMBRE_DE_BITA}</h2>
+            <small className="block text-caption leading-[var(--db-leading-ui)] text-[#f3efe4]/70">Viajes, compras y costos</small>
           </div>
         </div>
         <button
@@ -326,7 +326,7 @@ export default function Bita() {
           type="button"
           onClick={() => setAbierto(false)}
           aria-label={`Cerrar el chat con ${NOMBRE_DE_BITA}`}
-          className="inline-flex size-11 items-center justify-center rounded-full text-[#f3efe4]/80 outline-offset-0 focus-visible:outline-2 focus-visible:outline-[#f6d16f] raton:hover:bg-white/10 raton:hover:text-[#f3efe4]"
+          className="inline-flex size-11 items-center justify-center rounded-pill text-[#f3efe4]/80 outline-offset-0 focus-visible:outline-2 focus-visible:outline-[#f6d16f] raton:hover:bg-white/10 raton:hover:text-[#f3efe4]"
         >
           <X size={18} />
         </button>
@@ -339,10 +339,10 @@ export default function Bita() {
         aria-label="Conversación"
         className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-4"
       >
-        <div className="flex flex-col gap-3.5 text-sm leading-relaxed">
+        <div className="flex flex-col gap-3.5 text-body leading-relaxed">
           <div className="flex items-start gap-2">
             <BitaAvatar size={28} />
-            <p className="m-0 min-w-0 rounded-lg rounded-tl-[4px] border border-line bg-surface-soft px-3 py-2 text-meta leading-relaxed text-foreground">{saludo}</p>
+            <p className="m-0 min-w-0 rounded-lg rounded-tl-xs border border-line bg-surface-soft px-3 py-2 text-meta leading-relaxed text-foreground">{saludo}</p>
           </div>
           <div>
             <h3 className={etiqueta}>Ahora</h3>
@@ -374,7 +374,7 @@ export default function Bita() {
                       type="button"
                       disabled={enviando}
                       onClick={() => void enviar(pregunta)}
-                      className="min-h-9 rounded-full border border-line bg-surface px-3.5 text-left max-[760px]:min-h-11 text-meta text-foreground disabled:opacity-60 raton:hover:border-line-strong raton:hover:bg-surface-hover"
+                      className="min-h-9 rounded-pill border border-line bg-surface px-3.5 text-left max-[760px]:min-h-11 text-meta text-foreground disabled:opacity-60 raton:hover:border-line-strong raton:hover:bg-surface-hover"
                     >
                       {pregunta}
                     </button>
@@ -387,12 +387,12 @@ export default function Bita() {
                 onClick={() => selectorDeArchivo.current?.click()}
                 className="flex w-full items-start gap-3 rounded-lg border border-dashed border-line-strong bg-surface p-3 text-left disabled:opacity-60 raton:hover:bg-surface-hover"
               >
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-soft text-foreground">
+                <span className="grid size-9 shrink-0 place-items-center rounded-pill bg-surface-soft text-foreground">
                   <Paperclip size={16} aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
                   <span className="block text-meta font-bold text-foreground">Planificar vuelos desde un documento</span>
-                  <span className="mt-0.5 block text-xs leading-normal text-muted">
+                  <span className="mt-0.5 block text-caption leading-normal text-muted">
                     Excel, Word o PDF con texto, hasta {MAX_ARCHIVO_PANTALLA / 1024 / 1024} MB. Antes de leerlo cambio los nombres por seudónimos y quito RUT, correos, teléfonos, reservas, vuelos y montos.
                   </span>
                 </span>
@@ -405,7 +405,7 @@ export default function Bita() {
           entrada.rol === "user" ? (
             <div
               key={entrada.id}
-              className="max-w-[88%] self-end rounded-2xl rounded-br-[4px] bg-primary px-3.5 py-2 text-sm leading-relaxed whitespace-pre-wrap text-primary-foreground [overflow-wrap:anywhere]"
+              className="max-w-[88%] self-end rounded-lg rounded-br-xs bg-primary px-3.5 py-2 text-body leading-relaxed whitespace-pre-wrap text-primary-foreground [overflow-wrap:anywhere]"
             >
               <span className="sr-only">Tú: </span>
               {entrada.archivo ? (
@@ -419,7 +419,7 @@ export default function Bita() {
             </div>
           ) : entrada.propuesta ? (
             <div key={entrada.id} data-entrada={entrada.id} className="w-full min-w-0">
-              <div className="rounded-lg border border-line bg-surface-soft p-3 text-sm leading-relaxed [overflow-wrap:anywhere]">
+              <div className="rounded-lg border border-line bg-surface-soft p-3 text-body leading-relaxed [overflow-wrap:anywhere]">
                 <span className="sr-only">{NOMBRE_DE_BITA}: </span>
                 <PropuestaDeViajes
                   estado={entrada.propuesta}
@@ -448,7 +448,7 @@ export default function Bita() {
           ) : (
             <div key={entrada.id} data-entrada={entrada.id} className="flex max-w-[94%] items-start gap-2 self-start">
               <BitaAvatar size={28} />
-              <div className="min-w-0 rounded-lg rounded-tl-[4px] border border-line bg-surface-soft px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">
+              <div className="min-w-0 rounded-lg rounded-tl-xs border border-line bg-surface-soft px-3 py-2 text-body leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">
                 <span className="sr-only">{NOMBRE_DE_BITA}: </span>
                 {trozosConViajes(entrada.texto, entrada.viajes ?? {}).map((trozo, i) =>
                   trozo.tipo === "texto" ? (
@@ -472,7 +472,7 @@ export default function Bita() {
           <p role="status" className="m-0 flex items-center gap-2 self-start text-meta text-muted">
             <span aria-hidden="true" className="inline-flex gap-1">
               {[0, 1, 2].map((i) => (
-                <span key={i} className="size-1.5 rounded-full bg-muted motion-safe:animate-bounce" style={{ animationDelay: `${i * 120}ms` }} />
+                <span key={i} className="size-1.5 rounded-pill bg-muted motion-safe:animate-bounce" style={{ animationDelay: `${i * 120}ms` }} />
               ))}
             </span>
             {leyendo ? `${NOMBRE_DE_BITA} está leyendo el documento…` : `${NOMBRE_DE_BITA} está revisando los viajes…`}
@@ -497,14 +497,14 @@ export default function Bita() {
             className="hidden"
             onChange={alElegirArchivo}
           />
-          <div className="flex items-end gap-1 rounded-2xl border border-line-strong bg-surface p-1 focus-within:border-transparent focus-within:outline-2 focus-within:outline-ring">
+          <div className="flex items-end gap-1 rounded-lg border border-line-strong bg-surface p-1 focus-within:border-transparent focus-within:outline-2 focus-within:outline-ring">
             <button
               type="button"
               disabled={enviando}
               onClick={() => selectorDeArchivo.current?.click()}
               aria-label="Adjuntar un documento: Excel, Word o PDF con texto"
               title="Adjuntar un documento (Excel, Word o PDF)"
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted disabled:opacity-60 raton:hover:bg-surface-hover raton:hover:text-foreground"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-pill text-muted disabled:opacity-60 raton:hover:bg-surface-hover raton:hover:text-foreground"
             >
               <Paperclip size={18} aria-hidden="true" />
             </button>
@@ -517,12 +517,12 @@ export default function Bita() {
               placeholder={`Escríbele a ${NOMBRE_DE_BITA}`}
               onChange={(evento) => setTexto(evento.target.value)}
               onKeyDown={alTeclear}
-              className="max-h-[120px] min-h-11 min-w-0 flex-1 resize-none bg-transparent px-1 py-[11px] text-sm outline-none max-[760px]:text-base"
+              className="max-h-[120px] min-h-11 min-w-0 flex-1 resize-none bg-transparent px-1 py-[11px] text-body leading-[var(--db-leading-ui)] outline-none max-[760px]:text-emphasis"
             />
             <button
               type="submit"
               disabled={enviando || !texto.trim()}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-40"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-pill bg-primary text-primary-foreground disabled:opacity-40"
             >
               <Send size={16} aria-hidden="true" />
               <span className="sr-only">Enviar</span>
@@ -531,7 +531,7 @@ export default function Bita() {
         </form>
       )}
       <p
-        className={`m-0 px-4 pt-2 pb-3 text-center text-xs leading-normal text-muted max-[760px]:pb-[max(12px,env(safe-area-inset-bottom))] ${soloResumen ? "border-t border-line pt-3" : ""}`}
+        className={`m-0 px-4 pt-2 pb-3 text-center text-caption leading-normal text-muted max-[760px]:pb-[max(12px,env(safe-area-inset-bottom))] ${soloResumen ? "border-t border-line pt-3" : ""}`}
       >
         {demo
           ? "Demostración: el resumen sale de los datos ficticios."
