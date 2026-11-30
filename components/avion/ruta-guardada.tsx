@@ -2,7 +2,7 @@
 
 // El dibujo del aviso «Viaje guardado.»: el arco de origen a destino con los
 // códigos de aeropuerto, y el avión que lo recorre en 1,8 s dejando la estela
-// dorada hasta posarse en el rombo. Va encima de la fila del aviso, que no
+// dorada hasta detenerse junto al rombo del destino. Va encima de la fila del aviso, que no
 // cambia (texto, duración y «Deshacer» siguen igual).
 //
 // Con «reducir movimiento» aparece quieto en su pose final.
@@ -14,6 +14,8 @@ import { Avion, Rombo } from "./avion";
 const ARCO: Arco = { desde: { x: 44, y: 86 }, control: { x: 200, y: -6 }, hasta: { x: 356, y: 86 } };
 const TRAZO = trazoDelArco(ARCO);
 export const DURACION_DEL_VUELO_MS = 1800;
+/** El avión se detiene justo antes del rombo: encima lo taparía. */
+const PARADA = 0.9;
 
 /** Los textos van alineados por fuera: un nombre largo crece hacia el centro. */
 const X_ORIGEN = ARCO.desde.x - 16;
@@ -44,7 +46,7 @@ export default function RutaGuardada({ ruta }: { ruta: RutaDelAviso }) {
     };
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      ubicar(1);
+      ubicar(PARADA);
       return;
     }
     ubicar(0);
@@ -53,7 +55,7 @@ export default function RutaGuardada({ ruta }: { ruta: RutaDelAviso }) {
     const paso = (ahora: number) => {
       inicio ??= ahora;
       const avance = Math.min(1, (ahora - inicio) / DURACION_DEL_VUELO_MS);
-      ubicar(curvaDeVuelo(avance));
+      ubicar(PARADA * curvaDeVuelo(avance));
       if (avance < 1) cuadro = requestAnimationFrame(paso);
       else destino.current?.classList.add("avion-aterriza");
     };

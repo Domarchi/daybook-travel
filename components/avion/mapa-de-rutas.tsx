@@ -1,7 +1,8 @@
 // El fondo de la entrada: las rutas de la obra en puntos tenues, con Copiapó
 // marcado por el rombo. Decorativo (aria-hidden, sin eventos) y detrás de la
-// tarjeta, que no cambia. En el teléfono no se dibuja: la tarjeta ocupa el
-// ancho y el mapa quedaría fuera de la pantalla.
+// tarjeta, que no cambia. Todo el mapa va en el margen derecho, al lado de la
+// tarjeta centrada; bajo 1100 px ese margen no alcanza y no se dibuja. Queda
+// fijo a la ventana para que SCL no se pierda bajo el pliegue.
 //
 // Las coordenadas están en píxeles de una pantalla de 1440 × 900 y el dibujo
 // recorta por los bordes (slice): así los trazos y las letras mantienen su
@@ -10,24 +11,24 @@
 import { Rombo } from "./avion";
 
 const AEROPUERTOS = [
-  { codigo: "SCL", x: 989, y: 806, texto: { x: 1003, y: 828, anchor: "start" } },
-  { codigo: "CJC", x: 1133, y: 106, texto: { x: 1147, y: 111, anchor: "start" } },
-  { codigo: "ANF", x: 634, y: 144, texto: { x: 620, y: 149, anchor: "end" } },
+  { codigo: "SCL", x: 1170, y: 760, texto: { x: 1184, y: 765, anchor: "start" } },
+  { codigo: "CJC", x: 1200, y: 130, texto: { x: 1214, y: 135, anchor: "start" } },
+  { codigo: "ANF", x: 1040, y: 170, texto: { x: 1026, y: 175, anchor: "end" } },
 ] as const;
 
-const COPIAPO = { codigo: "CPO", x: 1008, y: 384, texto: { x: 1024, y: 389 } };
+const COPIAPO = { codigo: "CPO", x: 1090, y: 430, texto: { x: 1106, y: 435 } };
 
 const RUTAS = [
-  "M989 806 Q1210 576 1008 384",
-  "M1008 384 Q1133 240 1133 106",
-  "M1008 384 Q864 211 634 144",
-  "M989 806 Q384 576 634 144",
+  "M1170 760 Q1250 590 1090 430",
+  "M1090 430 Q1010 300 1040 170",
+  "M1090 430 Q1210 290 1200 130",
+  "M1170 760 Q1340 440 1200 130",
 ];
 
 export default function MapaDeRutas() {
   return (
     <svg
-      className="avion-en-ruta pointer-events-none absolute inset-0 z-0 size-full max-[760px]:hidden"
+      className="avion-en-ruta pointer-events-none fixed inset-0 z-0 size-full max-[1099px]:hidden"
       viewBox="0 0 1440 900"
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
