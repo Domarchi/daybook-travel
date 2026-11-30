@@ -95,4 +95,5 @@ export type ModalName =
   | "close"
   | "reserve"
   | "campamento"
+  | "codigos"
   | null;

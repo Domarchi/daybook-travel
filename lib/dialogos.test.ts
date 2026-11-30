@@ -30,6 +30,9 @@ test("los formularios preguntan antes de descartar lo escrito", async () => {
   assert.match(capa, /onChange=\{marcarModificado\}/);
   assert.match(capa, /aria-label="Cerrar"[\s\S]{0,80}onClick=\{pedirCierre\}/);
   assert.match(capa, /cancelLabel="Seguir editando"\s*confirmLabel="Descartar cambios"/);
+  // Los códigos de Mis vuelos se ven una sola vez: cerrar con alguno sin enviar
+  // pregunta con su propio texto.
+  assert.match(capa, /cancelLabel="Seguir enviando"\s*confirmLabel="Cerrar igual"/);
   for (const dialogo of ["trip", "person", "generate", "close", "reserve"]) {
     const fuente = await leer(`components/${dialogo}-dialog.tsx`);
     assert.match(fuente, /onCancel=\{pedirCierre\}/, `${dialogo}: «Cancelar» pregunta`);

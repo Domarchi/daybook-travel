@@ -720,6 +720,29 @@ async function misVuelos(cdpPort, appUrl) {
     await abrirFicha();
     await waitUntil(cdp, `!!document.querySelector(".dialog input[name=phone]")`, "la ficha otra vez");
     assert.equal(await cdp.evaluate(`document.querySelector(".dialog input[name=phone]").value`), "+56 9 1234 5678");
+    await cdp.evaluate(`window.__clic("Cancelar", document.querySelector(".dialog"))`);
+    await waitUntil(cdp, `!document.querySelector(".dialog")`, "la ficha cerrada");
+
+    // Los códigos en bloque, desde «Más»: viene marcada quien tiene RUT y nunca
+    // tuvo código, las que no tienen RUT se nombran aparte, y cerrar con un
+    // código sin enviar pregunta antes.
+    await cdp.evaluate(`window.__clic("Más")`);
+    await cdp.evaluate(`window.__clic("Códigos de Mis vuelos")`);
+    await waitUntil(cdp, `!!window.__boton("Dar código a 1 persona", document.querySelector(".dialog"))`, "la entrega de códigos");
+    assert.match(await cdp.evaluate(`document.querySelector("[data-entrega-sin-rut]").innerText`), /2 personas activas sin RUT/);
+    await cdp.evaluate(`window.__clic("Dar código a 1 persona", document.querySelector(".dialog"))`);
+    await waitUntil(cdp, `!!document.querySelector("[data-entrega-codigo]")`, "el código en bloque");
+    const pin = await cdp.evaluate(`document.querySelector("[data-entrega-pin]").textContent`);
+    assert.match(pin, /^\d{4}$/);
+    const enlace = await cdp.evaluate(`document.querySelector("[data-entrega-codigo] a[href^='https://wa.me/']").href`);
+    assert.ok(decodeURIComponent(enlace).includes(`código: ${pin}`), enlace);
+    await cdp.evaluate(`window.__clic("Cerrar", document.querySelector(".dialog"))`);
+    await waitUntil(cdp, `!!window.__boton("Seguir enviando")`, "la pregunta de códigos sin enviar");
+    await cdp.evaluate(`window.__clic("Seguir enviando")`);
+    await cdp.evaluate(`document.querySelector("[data-entrega-codigo] input[type=checkbox]").click()`);
+    await waitUntil(cdp, `document.querySelector("[data-entrega-avance]").textContent.startsWith("1 de 1")`, "el código marcado como enviado");
+    await cdp.evaluate(`window.__clic("Cerrar", document.querySelector(".dialog"))`);
+    await waitUntil(cdp, `!document.querySelector(".dialog")`, "la entrega cerrada sin preguntar");
     assert.deepEqual(lista, [], "sin errores en la consola (coordinación)");
   } finally {
     cdp.close();
@@ -754,7 +777,7 @@ async function misVuelos(cdpPort, appUrl) {
     await telefono.evaluate(`document.querySelector("[data-mis-vuelos-salir]").click()`);
     await waitUntil(telefono, `!!document.querySelector("input[name=rut]")`, "Salir vuelve al formulario");
     assert.deepEqual(erroresDelTrabajador, [], "sin errores en la consola (trabajador)");
-    return `Mis vuelos: código con WhatsApp, RUT validado, teléfono internacional y la pantalla del trabajador a 390 px`;
+    return `Mis vuelos: código con WhatsApp, códigos en bloque, RUT validado, teléfono internacional y la pantalla del trabajador a 390 px`;
   } finally {
     telefono.close();
   }

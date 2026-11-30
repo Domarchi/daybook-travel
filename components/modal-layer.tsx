@@ -2,6 +2,7 @@
 
 import CampDialog from "@/components/camp-dialog";
 import CloseDialog from "@/components/close-dialog";
+import CodesDialog from "@/components/codes-dialog";
 import GenerateDialog from "@/components/generate-dialog";
 import HistoryDialog from "@/components/history-dialog";
 import ManifestDialog from "@/components/manifest-dialog";
@@ -49,7 +50,7 @@ export default function ModalLayer() {
   // El renglón sobre el título nombra la pantalla del menú a la que pertenece el
   // diálogo. Planificar turnos se abre desde Agenda y desde Personas: no lleva.
   const kicker =
-    modal === "excel"
+    modal === "excel" || modal === "codigos"
       ? "PERSONAS"
       : modal === "person"
         ? "PERSONAS"
@@ -82,6 +83,8 @@ export default function ModalLayer() {
                   ? "El código que mandó la agencia, para todos los pasajeros de ese vuelo."
                   : modal === "campamento"
                     ? "Quién llega, quién sale y cuántos duermen cada noche, con los traslados del aeropuerto."
+                    : modal === "codigos"
+                    ? "Da código a varias personas de una vez y mándaselos por WhatsApp o correo, para que vean sus vuelos en el teléfono."
                     : editTrip
                     ? `${personName(editTrip.person_id)} · ${formatDate(editTrip.date)}`
                     : editPerson
@@ -140,6 +143,8 @@ export default function ModalLayer() {
                             ? "Registrar reserva"
                             : modal === "campamento"
                               ? "Lista para el campamento"
+                              : modal === "codigos"
+                              ? "Códigos de Mis vuelos"
                               : editPerson
                             ? "Historial de la persona"
                             : "Historial del viaje"}
@@ -207,9 +212,24 @@ export default function ModalLayer() {
         {modal === "reserve" && <ReserveDialog />}
 
         {modal === "campamento" && <CampDialog />}
+
+        {modal === "codigos" && <CodesDialog />}
       </section>
 
-      {confirmandoDescarte && (
+      {confirmandoDescarte && modal === "codigos" && (
+        // Los códigos no se vuelven a mostrar: el que no se mandó hay que darlo
+        // de nuevo.
+        <ConfirmDialog
+          title="Hay códigos sin enviar"
+          description="Se muestran solo ahora. Si cierras, a quien no se lo mandaste habrá que darle uno nuevo."
+          cancelLabel="Seguir enviando"
+          confirmLabel="Cerrar igual"
+          onCancel={seguirEditando}
+          onConfirm={descartarCambios}
+        />
+      )}
+
+      {confirmandoDescarte && modal !== "codigos" && (
         <ConfirmDialog
           title="Hay cambios sin guardar"
           description="Si cierras ahora, se pierde lo que escribiste en este formulario."
