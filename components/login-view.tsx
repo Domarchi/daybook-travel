@@ -7,22 +7,24 @@ import BrandMark from "@/components/ui/brand-mark";
 import ThemeToggle from "@/components/ui/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Input, Label } from "@/components/ui/field";
-import { LoadingMark } from "@/components/ui/dialog-parts";
+import AvionCargando from "@/components/avion/avion-cargando";
+import MapaDeRutas from "@/components/avion/mapa-de-rutas";
 import { SectionKicker } from "@/components/ui/section-kicker";
 
 // El pie es el mismo de la aplicación, así que las clases son las mismas.
 const PIE =
   "mt-6 flex items-center justify-between gap-5 border-t border-line pt-[18px] max-[760px]:pt-3 text-overline font-bold tracking-[0.06em] text-muted uppercase max-[430px]:mt-3 max-[430px]:flex-col max-[430px]:items-start max-[430px]:gap-[3px] max-[430px]:pt-2";
 
-// Pantalla que se ve mientras la aplicación decide si hay sesión abierta.
-// Comparte el fondo estático de la entrada para evitar un cambio visual de fondo.
+// Pantalla que se ve mientras la aplicación decide si hay sesión abierta: el
+// avión cruza la línea punteada (components/avion/avion-cargando.tsx). Todavía
+// no se cargan viajes, así que el texto sigue diciendo qué se está cargando.
 export function LoadingView() {
   return (
     <main
-      className="relative isolate flex min-h-screen items-center justify-center gap-3 text-muted"
+      className="relative isolate flex min-h-screen flex-col items-center justify-center gap-2 text-muted"
       aria-live="polite"
     >
-      <LoadingMark className="relative z-[1]" />
+      <AvionCargando />
       <p className="relative z-[1]">Cargando Daybook Travel…</p>
     </main>
   );
@@ -33,8 +35,9 @@ export function LoadingView() {
 // Antes tenía dos columnas: a la izquierda un titular grande ("Tu equipo viaja.
 // La obra continúa.") con las rutas, y a la derecha el formulario. Se quitó por
 // decisión de Joaquín: quien entra aquí ya sabe qué es esto y viene a entrar,
-// no a que le expliquen el producto. Queda el formulario solo, centrado, sobre
-// el fondo institucional.
+// no a que le expliquen el producto. Queda el formulario solo, centrado. Detrás,
+// tenue y solo en pantallas anchas, el mapa de las rutas de la obra
+// (components/avion/mapa-de-rutas.tsx); la tarjeta no cambia.
 export function LoginView({
   theme,
   toggleTheme,
@@ -56,6 +59,7 @@ export function LoginView({
   const [mostrarClave, setMostrarClave] = useState(false);
   return (
     <main className="relative isolate grid min-h-screen grid-rows-[auto_1fr_auto] bg-bg px-[clamp(22px,5vw,74px)] pb-[22px] max-[760px]:px-[18px] max-[760px]:pb-4">
+      <MapaDeRutas />
       <header className="relative z-[1] flex min-h-[76px] max-[760px]:min-h-16 items-center justify-between gap-5 border-b border-line py-3">
         <BrandIdentity />
         <div className="flex items-center gap-[14px] text-overline font-bold tracking-[0.09em] text-muted">

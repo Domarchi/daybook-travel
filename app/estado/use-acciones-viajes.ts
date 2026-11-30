@@ -19,7 +19,8 @@ import type { Datos } from "./use-datos";
 import type { Navegacion } from "./use-navegacion";
 import type { Dialogos } from "./use-dialogos";
 import type { Derivados } from "./use-derivados";
-import { avisoDeError, avisoDeExito } from "@/lib/avisos";
+import { avisoDeError, avisoDeExito, avisoDeViajeGuardado } from "@/lib/avisos";
+import { rutaDelAviso } from "@/lib/avion-en-ruta";
 
 type Entrada = Avisos & Sesion & Datos & Navegacion & Dialogos & Derivados;
 
@@ -190,7 +191,7 @@ export function useAccionesViajes(e: Entrada) {
         setCalendarMonth(trip.date.slice(0, 7));
         setSelectedDay(trip.date);
       }
-      setNotice(avisoDeExito("Viaje guardado."));
+      setNotice(avisoDeViajeGuardado(rutaDelAviso(trip)));
     }, "form");
   }
 

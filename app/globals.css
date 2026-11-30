@@ -389,7 +389,8 @@ small {
   animation: toast-in var(--db-duration-enter) var(--db-ease-out) both;
 }
 
-.toast > span {
+.toast > span,
+.toast-fila > span {
   display: grid;
   flex: 0 0 auto;
   width: var(--db-toast-icon);
@@ -457,6 +458,26 @@ small {
   outline-offset: 2px;
 }
 
+/* Con dibujo (el avión de «Viaje guardado.»): el dibujo arriba, a todo el
+   ancho, y debajo la misma fila de siempre, con su relleno y su borde. */
+.toast.toast-con-dibujo {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: var(--db-toast-max-width);
+  padding: 0;
+  overflow: hidden;
+}
+
+.toast-fila {
+  display: flex;
+  align-items: center;
+  gap: var(--db-space-3);
+  min-height: var(--db-toast-min-height);
+  padding: var(--db-toast-padding-y) var(--db-toast-padding-x);
+  border-top: 1px solid var(--db-toast-border);
+}
+
 @keyframes toast-in {
   from {
     opacity: 0;
@@ -485,6 +506,109 @@ small {
 @media (max-width: 1024px) {
   .shell:has([data-bita-boton]) .toast {
     bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+}
+
+/* El avión en ruta (components/avion/): el arco punteado de origen a destino,
+   la estela y el rombo dorados, en el aviso de «Viaje guardado.», la tarjeta
+   del próximo vuelo de «Mis vuelos», su vacío, la primera carga y el fondo de
+   la entrada. Solo en esos lugares.
+
+   El dorado tiene un solo nombre local: sobre una superficie es el de la marca;
+   dentro del aviso, que es oscuro en los dos temas, el del riel. */
+.avion-en-ruta {
+  --avion-dorado: var(--db-brand);
+}
+
+.toast .avion-en-ruta {
+  --avion-dorado: var(--db-rail-indicator);
+}
+
+.ruta-punteada {
+  fill: none;
+  stroke-width: 2;
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+}
+
+.ruta-punteada.avion-mapa-ruta {
+  stroke-width: 1.5;
+  stroke-dasharray: 1 7;
+}
+
+.ruta-hecha {
+  fill: none;
+  stroke: var(--avion-dorado);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.avion-codigo {
+  font-family: var(--db-font-mono);
+  font-weight: var(--db-weight-semibold);
+}
+
+.avion-ciudad {
+  font-family: var(--db-font-sans);
+}
+
+.avion-pista {
+  stroke-width: 2;
+  stroke-dasharray: 10 8;
+}
+
+/* El rombo late una vez cuando el avión se posa. Con «reducir movimiento» el
+   avión aparece ya posado y esta clase no se pone. */
+.avion-destino {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.avion-destino.avion-aterriza {
+  animation: avion-aterriza 600ms ease-out;
+}
+
+@keyframes avion-aterriza {
+  40% {
+    transform: scale(1.5);
+  }
+}
+
+/* La primera carga: el avión cruza la línea de izquierda a derecha. */
+.avion-cargando {
+  position: relative;
+  display: block;
+  width: 180px;
+  height: 40px;
+  overflow: hidden;
+}
+
+.avion-cargando-linea {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  border-top: 2px dotted color-mix(in srgb, var(--db-text-muted) 55%, transparent);
+}
+
+.avion-cargando-vuelo {
+  position: absolute;
+  inset: 0;
+  animation: avion-cruza 1800ms cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.avion-cargando-vuelo svg {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  margin-top: -11px;
+}
+
+@keyframes avion-cruza {
+  from {
+    transform: translateX(-12%);
+  }
+  to {
+    transform: translateX(100%);
   }
 }
 
@@ -528,6 +652,13 @@ small {
   /* El diálogo sí entra con un `transform` propio, escrito a mano más arriba. */
   .dialog {
     transform: none !important;
+  }
+
+  /* El avión de la carga no cruza: queda quieto a mitad de la línea. La regla
+     de arriba lo dejaría cruzar una vez en 140 ms y salir de la vista. */
+  .avion-cargando-vuelo {
+    animation: none !important;
+    transform: translateX(calc(50% - 12px));
   }
 }
 }

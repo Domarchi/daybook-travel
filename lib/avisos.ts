@@ -9,12 +9,18 @@
 // ninguna llamada puede olvidarse de decir si fue un éxito o un error, y el
 // compilador marca la que falte.
 
+import type { RutaDelAviso } from "./avion-en-ruta.ts";
+
 export type TonoDeAviso = "exito" | "error";
 
 // `deshacer` es la otra mitad de la regla de la Fase 5 para las acciones
 // delicadas: lo que se puede revertir se hace sin preguntar y el aviso ofrece
 // «Deshacer» durante 10 s; lo que no, pasa por un diálogo con el botón rojo.
-export type Aviso = { mensaje: string; tono: TonoDeAviso; deshacer?: () => void };
+//
+// `ruta` es el dibujo que va encima del texto cuando la coordinación guarda un
+// viaje (el avión que vuela de origen a destino, `components/avion/`). No
+// cambia el texto, la duración ni «Deshacer»: solo se agrega arriba.
+export type Aviso = { mensaje: string; tono: TonoDeAviso; deshacer?: () => void; ruta?: RutaDelAviso };
 
 /** Lo que dura un aviso de éxito: `--db-toast-duration` de @daybook/design. */
 export const DURACION_DEL_AVISO_MS = 4000;
@@ -24,6 +30,15 @@ export const DURACION_DEL_AVISO_CON_DESHACER_MS = 10000;
 
 export function avisoDeExito(mensaje: string): Aviso {
   return { mensaje, tono: "exito" };
+}
+
+/**
+ * «Viaje guardado.», con el avión encima si el viaje tiene los dos códigos de
+ * aeropuerto (`rutaDelAviso` en lib/avion-en-ruta.ts). Sin ellos, el aviso de
+ * siempre.
+ */
+export function avisoDeViajeGuardado(ruta: RutaDelAviso | null): Aviso {
+  return ruta ? { mensaje: "Viaje guardado.", tono: "exito", ruta } : avisoDeExito("Viaje guardado.");
 }
 
 /** Algo que ya se hizo y se puede revertir: quitar el acceso a alguien. */

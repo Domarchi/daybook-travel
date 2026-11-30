@@ -10,6 +10,7 @@ import { diasParaVolar } from "../lib/purchase";
 import { ESPERA_LARGA, diasEsperando, textoDeEspera } from "../lib/solicitudes";
 import { textoDeRevision } from "../lib/revision";
 import { esReservable } from "../lib/reserva";
+import { rutaConCodigos } from "../lib/avion-en-ruta";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Input, Label, Select } from "@/components/ui/field";
 import { StatusPill } from "@/components/ui/status-pill";
@@ -464,9 +465,7 @@ export default function TripsView() {
                     <strong className="block mb-[2px] text-foreground">
                       {personName(trip.person_id)}
                     </strong>
-                    <small className="block text-muted">
-                      {trip.origin} → {trip.destination}
-                    </small>
+                    <RutaDelViaje origen={trip.origin} destino={trip.destination} />
                     {/* Lo que conviene revisar antes de comprar (lib/revision.ts). */}
                     {revision.get(trip.id)?.map((motivo) => (
                       <small
@@ -582,5 +581,29 @@ export default function TripsView() {
         />
       )}
     </section>
+  );
+}
+
+// La ruta de la fila en códigos de aeropuerto y en mono («SCL → CPO»), como en
+// el arco de Mis vuelos. El lector de pantalla oye las ciudades, y el puntero
+// las muestra al pasar. Si falta un código, el texto de siempre.
+function RutaDelViaje({ origen, destino }: { origen: string; destino: string }) {
+  const ruta = rutaConCodigos(origen, destino);
+  if (!ruta) {
+    return (
+      <small className="block text-muted">
+        {origen} → {destino}
+      </small>
+    );
+  }
+  return (
+    <small className="block text-muted" title={`${origen} → ${destino}`} data-ruta-codigos>
+      <span aria-hidden="true" className="font-mono tracking-[0.04em]">
+        {ruta.origen} → {ruta.destino}
+      </span>
+      <span className="sr-only">
+        {origen} → {destino}
+      </span>
+    </small>
   );
 }
