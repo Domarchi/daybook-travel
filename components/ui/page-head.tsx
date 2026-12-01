@@ -25,7 +25,12 @@ const TITULOS: Record<string, string> = {
 // Las pantallas donde no se crea nada desde el encabezado.
 const SIN_BOTON = new Set(["Costos", "Accesos", "Actividad", "Configuración"]);
 
-export default function PageHead() {
+/**
+ * Con `cargando` (la primera carga, mientras se comprueba el acceso) el botón
+ * de crear es su silueta: todavía no se sabe si hay personas ni si hay acceso,
+ * y el encabezado mide lo mismo que cuando llega.
+ */
+export default function PageHead({ cargando = false }: { cargando?: boolean }) {
   const { view, openPerson, openTrip } = useApp();
   const titulo = TITULOS[view] ?? TITULOS.Viajes;
 
@@ -34,7 +39,10 @@ export default function PageHead() {
       <h1 className="min-w-0 text-[clamp(22px,1.9vw,27px)] leading-[1.15] font-semibold tracking-[-0.035em] text-foreground">
         {titulo}
       </h1>
-      {!SIN_BOTON.has(view) && (
+      {!SIN_BOTON.has(view) && cargando && (
+        <span aria-hidden="true" className="db-skeleton db-skeleton--control w-[150px] shrink-0 max-[430px]:w-[118px]" />
+      )}
+      {!SIN_BOTON.has(view) && !cargando && (
         <Button
           type="button"
           variant="primary"

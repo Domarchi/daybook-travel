@@ -13,10 +13,21 @@ import MembersView from "@/components/members-view";
 import ModalLayer from "@/components/modal-layer";
 import PageHead from "@/components/ui/page-head";
 import PeopleView from "@/components/people-view";
+import RutaGuardada from "@/components/avion/ruta-guardada";
+import { EsqueletoDeAgenda, EsqueletoDePersonas, EsqueletoDeViajes } from "@/components/ui/esqueleto";
 import SideNav from "@/components/side-nav";
 import TripsView from "@/components/trips-view";
 import { useApp } from "../app/store";
 import { cn } from "@/lib/utils";
+
+// La primera carga de Agenda, Personas y Viajes: su silueta mientras se
+// comprueba el acceso y llegan los datos (las demás dicen «Comprobando…» o
+// cargan lo suyo al abrirse).
+const ESQUELETOS: Record<string, React.ReactNode> = {
+  Agenda: <EsqueletoDeAgenda />,
+  Personas: <EsqueletoDePersonas />,
+  Viajes: <EsqueletoDeViajes />,
+};
 
 // Workspace es el armazon: decide que pantalla se ve y ordena las piezas.
 // Cada pieza pide su estado a useApp(); aqui no se pasan props.
@@ -126,6 +137,11 @@ export default function Workspace() {
                 <PageHead />
                 <ConfiguracionView />
               </>
+            ) : accessStatus === "checking" && !demo && ESQUELETOS[view] ? (
+              <>
+                <PageHead cargando />
+                {ESQUELETOS[view]}
+              </>
             ) : accessStatus !== "allowed" && !demo ? (
               <AccessState />
             ) : (
@@ -160,32 +176,47 @@ export default function Workspace() {
           estaba montada, para que el lector de pantalla lo anuncie. El número
           del aviso en la `key` hace que uno repetido se vuelva a anunciar. */}
       <div className="toast-region" role="status" aria-live="polite" aria-atomic="true">
-        {notice && (
-          <div className={cn("toast", notice.tono === "error" && "error")} key={notice.id}>
-            <span aria-hidden="true">
-              {notice.tono === "error" ? <TriangleAlert size={18} /> : <Check size={18} />}
-            </span>
-            {notice.mensaje}
-            {notice.deshacer && (
-              <button
-                type="button"
-                className="toast-undo"
-                onClick={() => {
-                  const deshacer = notice.deshacer;
-                  setNotice(null);
-                  deshacer?.();
-                }}
-              >
-                Deshacer
-              </button>
-            )}
-            {notice.tono === "error" && (
-              <button type="button" className="toast-close" aria-label="Cerrar aviso" onClick={() => setNotice(null)}>
-                <X size={16} />
-              </button>
-            )}
-          </div>
-        )}
+        {notice &&
+          (() => {
+            // La fila de siempre. Con `ruta` (un viaje que guardó la
+            // coordinación) va igual, con el avión dibujado encima.
+            const fila = (
+              <>
+                <span aria-hidden="true">
+                  {notice.tono === "error" ? <TriangleAlert size={18} /> : <Check size={18} />}
+                </span>
+                {notice.mensaje}
+                {notice.deshacer && (
+                  <button
+                    type="button"
+                    className="toast-undo"
+                    onClick={() => {
+                      const deshacer = notice.deshacer;
+                      setNotice(null);
+                      deshacer?.();
+                    }}
+                  >
+                    Deshacer
+                  </button>
+                )}
+                {notice.tono === "error" && (
+                  <button type="button" className="toast-close" aria-label="Cerrar aviso" onClick={() => setNotice(null)}>
+                    <X size={16} />
+                  </button>
+                )}
+              </>
+            );
+            return notice.ruta ? (
+              <div className="toast toast-con-dibujo" key={notice.id}>
+                <RutaGuardada ruta={notice.ruta} />
+                <div className="toast-fila">{fila}</div>
+              </div>
+            ) : (
+              <div className={cn("toast", notice.tono === "error" && "error")} key={notice.id}>
+                {fila}
+              </div>
+            );
+          })()}
       </div>
 
       <ModalLayer />

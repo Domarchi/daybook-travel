@@ -20,6 +20,9 @@ import { cn } from "@/lib/utils";
 import { db } from "@/lib/supabase";
 import { localDate } from "@/lib/format";
 import { makeDemoPeople, makeDemoTrips } from "@/lib/demo";
+import { avanceDelVuelo, rutaConCodigos } from "@/lib/avion-en-ruta";
+import ArcoDelVuelo from "@/components/avion/arco-del-vuelo";
+import AvionEnLosa from "@/components/avion/avion-en-losa";
 import {
   CLAVE_DE_SESION,
   enlacesDeCalendario,
@@ -270,9 +273,7 @@ function ListaDeVuelos({ datos, demo, error }: { datos: MisVuelos; demo: boolean
           <TarjetaDeViaje viaje={siguiente} hoy={datos.hoy} destacada />
         </section>
       ) : (
-        <p className="rounded-lg border border-line bg-surface p-5 text-meta text-foreground-soft">
-          No tienes viajes por delante. Cuando la coordinación te programe uno, aparecerá aquí.
-        </p>
+        <AvionEnLosa />
       )}
       {despues.length > 0 && (
         <section aria-labelledby="mas-adelante" className="grid gap-2">
@@ -311,6 +312,9 @@ const TONO: Record<ReturnType<typeof estadoParaTrabajador>["tono"], string> = {
 
 function TarjetaDeViaje({ viaje, hoy, destacada = false }: { viaje: ViajeDelTrabajador; hoy: string; destacada?: boolean }) {
   const estado = estadoParaTrabajador(viaje);
+  // Solo la tarjeta del próximo vuelo lleva el arco, y solo si se conocen los
+  // dos aeropuertos.
+  const ruta = destacada ? rutaConCodigos(viaje.origen, viaje.destino) : null;
   return (
     <article
       data-viaje-trabajador
@@ -319,6 +323,7 @@ function TarjetaDeViaje({ viaje, hoy, destacada = false }: { viaje: ViajeDelTrab
         destacada && "border-line-strong shadow-[var(--shadow)]",
       )}
     >
+      {ruta && <ArcoDelVuelo ruta={ruta} avance={avanceDelVuelo(viaje, hoy)} />}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="grid gap-[2px]">
           <strong className={cn("text-foreground", destacada ? "text-title leading-[1.2]" : "text-body")}>

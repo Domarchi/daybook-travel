@@ -10,6 +10,7 @@ import {
   avisoConDeshacer,
   avisoDeError,
   avisoDeExito,
+  avisoDeViajeGuardado,
   duracionDelAviso,
 } from "./avisos.ts";
 
@@ -82,4 +83,14 @@ test("Fase 5b · anular va en rojo; quitar un acceso se hace sin preguntar y se 
   for (const fuente of [boton, acciones, cierre, miembros, workspace]) {
     assert.doesNotMatch(fuente, /window\.confirm/);
   }
+});
+
+test("el aviso de viaje guardado lleva el avión solo con ruta, y dura lo mismo", () => {
+  const ruta = { codigoOrigen: "SCL", codigoDestino: "CPO", ciudadOrigen: "Santiago", ciudadDestino: "Copiapó", hora: null };
+  const conDibujo = avisoDeViajeGuardado(ruta);
+  assert.equal(conDibujo.mensaje, "Viaje guardado.");
+  assert.equal(conDibujo.tono, "exito");
+  assert.deepEqual(conDibujo.ruta, ruta);
+  assert.equal(duracionDelAviso(conDibujo), 4000);
+  assert.deepEqual(avisoDeViajeGuardado(null), avisoDeExito("Viaje guardado."));
 });
