@@ -5,6 +5,7 @@ Un espacio para que cada trabajador vea **solo sus propios vuelos** desde el tel
 - Pantalla: `/mis-vuelos` (`components/mis-vuelos-view.tsx`), aparte de la de la coordinación: sin su store ni su sesión.
 - Base: `supabase/016_mis_vuelos.sql`, aplicada en RELEVO el 23-nov-2026 como `travel_016_mis_vuelos` (con aprobación del dueño). Después se comprobó en producción que `anon` no lee ninguna tabla, que solo puede llamar a `worker_sign_in`, `worker_trips`, `worker_sign_out` y `worker_calendar`, y que `worker_reminder_data` es solo de `service_role`.
 - Ficha: RUT, teléfono y correo (opcionales) y la sección «Mis vuelos» (`components/acceso-mis-vuelos.tsx`).
+- Entrega en bloque (30-nov-2026): Personas → Más → «Códigos de Mis vuelos» (`components/codes-dialog.tsx`, cuentas en `lib/entrega-codigos.ts`). Ver abajo.
 
 ## Decisiones
 
@@ -82,10 +83,21 @@ Ejemplos para la revisión de Meta: `Persona`, `martes 24 de noviembre`, `Santia
 
 Costo aproximado: unos US$0,02 por mensaje de utilidad a Chile (tarifa de Meta, puede cambiar).
 
+## Entrega en bloque
+
+Para la puesta en marcha (21 personas con RUT el 30-nov-2026) entregar de a uno desde la ficha eran 21 veces abrir, dar código y enviar. «Códigos de Mis vuelos» lo hace de una:
+
+- Lista a las personas **activas con RUT**. Vienen marcadas solo las que **nunca tuvieron código**: a quien ya tiene uno, uno nuevo le cierra la sesión del teléfono, y un bloqueado puede estarlo a propósito («Quitar acceso»). Esos se marcan a mano, y el pie dice a cuántos se les cierra la sesión.
+- Las activas **sin RUT** se nombran aparte: no pueden entrar hasta completar la ficha.
+- «Dar código a N personas» llama a `worker_access_give_code` de a una. Si una falla, las anteriores quedan con su código en pantalla y las que faltan siguen marcadas para reintentar.
+- Cada código queda con su botón de **WhatsApp** (`wa.me`) y/o **Correo** (`mailto:`, se abre el correo de quien coordina), con el mismo mensaje que la ficha, y «Copiar». **La aplicación no envía nada**: cada envío es un toque de la coordinación. Tocar un canal marca «Enviado»; la casilla también se marca a mano.
+- Los códigos se ven solo mientras la ventana está abierta. Cerrar con alguno sin marcar como enviado pregunta antes («Hay códigos sin enviar»).
+- No hay función SQL nueva: usa las mismas de la ficha, así que la regla sigue en la 016.
+
 ## Pasos para encenderlo
 
 1. ~~Aplicar `016_mis_vuelos.sql` en RELEVO.~~ Hecho el 23-nov-2026. Hasta que este cambio llegue a producción, la ficha no muestra los campos nuevos (los esconde el código viejo, que no los conoce).
-2. Cargar RUT (y teléfono o correo) en las fichas y entregar los códigos desde la ficha.
+2. Cargar RUT (y teléfono o correo) en las fichas y entregar los códigos: de a uno desde la ficha o todos juntos con «Códigos de Mis vuelos».
 3. Para el correo: las variables de Resend (ya pendientes por las alertas).
 4. Para WhatsApp: cuenta de Meta Business verificada, número, plantilla aprobada y sus tres variables.
 5. Probar con `?simular=1` antes del primer envío real.

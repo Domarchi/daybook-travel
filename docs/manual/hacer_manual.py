@@ -6,7 +6,7 @@ import html, sys
 SALIDA = sys.argv[1]
 LOGO = "daybook-travel-logo-on-light.svg"
 MARCA = "daybook-mark-on-light.svg"
-VERSION = "2.6"
+VERSION = "2.7"
 FECHA = "23 de noviembre de 2026"
 URL = "https://relevo-chi.vercel.app"
 
@@ -436,6 +436,7 @@ pagina("Mis vuelos", "Lo que ve cada trabajador",
       "<strong>Agregar a mi calendario</strong>: sus vuelos aparecen en el calendario del teléfono, se actualizan solos y avisan la víspera.",
       "El día antes de un vuelo con código de reserva, un recordatorio por WhatsApp y por correo, si su ficha los tiene.",
     ]))) +
+  nota("Para muchas personas a la vez", "En Personas, <strong>Más › Códigos de Mis vuelos</strong> da código de una vez a todos los que tienen RUT y nunca tuvieron uno, y deja junto a cada uno su botón de <strong>WhatsApp</strong> o <strong>Correo</strong> con el mensaje escrito. Enviarlos sigue siendo un toque tuyo por persona. Los códigos se ven solo mientras la ventana está abierta: si cierras con alguno sin marcar como enviado, pregunta antes.") +
   nota("Si se equivoca o pierde el teléfono", "Cinco códigos equivocados seguidos bloquean su acceso. Para devolvérselo, pulsa <strong>Dar código nuevo</strong> en su ficha: el código anterior y la sesión del otro teléfono dejan de servir. <strong>Quitar acceso</strong> lo bloquea de inmediato. Desactivar la ficha también corta su acceso.", "aviso") +
   nota("Qué queda registrado", "El historial de la persona dice cuándo se le dio un código y cuándo se bloqueó. El código no se guarda ni se puede volver a ver: si se pierde, se da uno nuevo."))
 

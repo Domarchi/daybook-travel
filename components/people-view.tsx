@@ -2,7 +2,7 @@
 
 import DocumentTypesPanel from "@/components/document-types-panel";
 import EmptyState from "@/components/ui/empty-state";
-import { ArrowUpRight, CalendarDays, ChevronRight, Ellipsis, FileSpreadsheet, Search, UserPlus, Users } from "lucide-react";
+import { ArrowUpRight, CalendarDays, ChevronRight, Ellipsis, FileSpreadsheet, KeyRound, Search, UserPlus, Users } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatDate } from "../lib/format";
 import { idsConNombreRepetido } from "../lib/personas-repetidas";
@@ -67,6 +67,10 @@ export default function PeopleView() {
           onExcel={() => {
             clearMessages();
             abrirModal("excel");
+          }}
+          onCodigos={() => {
+            clearMessages();
+            abrirModal("codigos");
           }}
         />
       </div>
@@ -201,10 +205,10 @@ export default function PeopleView() {
   );
 }
 
-// «Más»: lo ocasional (hoy, Gestionar con Excel) fuera de la barra de todos los
+// «Más»: lo ocasional (Gestionar con Excel, los códigos de Mis vuelos) fuera de la barra de todos los
 // días. Es un botón que despliega una lista, como «Más» en Parte Diario: se
 // cierra con Escape (y el foco vuelve al botón), al tocar fuera o al elegir.
-function MenuMas({ onExcel }: { onExcel: () => void }) {
+function MenuMas({ onExcel, onCodigos }: { onExcel: () => void; onCodigos: () => void }) {
   const [abierto, setAbierto] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
@@ -254,6 +258,17 @@ function MenuMas({ onExcel }: { onExcel: () => void }) {
           >
             <FileSpreadsheet size={18} />
             Gestionar con Excel
+          </Button>
+          <Button
+            type="button"
+            className="justify-start border-transparent bg-transparent"
+            onClick={() => {
+              setAbierto(false);
+              onCodigos();
+            }}
+          >
+            <KeyRound size={18} />
+            Códigos de Mis vuelos
           </Button>
         </div>
       )}
