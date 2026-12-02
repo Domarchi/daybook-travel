@@ -9,6 +9,21 @@
 
 import type { Trip } from "./types.ts";
 
+/**
+ * Los viajes que entran al manifiesto: los marcados que están por solicitar o,
+ * si no hay ninguno marcado, todos los por solicitar. Abrir el manifiesto no
+ * toca la selección de Viajes: si al abrirlo sin nada marcado se marcaban todos,
+ * al cerrarlo Viajes ofrecía marcar como solicitados también a los que el
+ * manifiesto había dejado fuera por acreditación.
+ */
+export function candidatosDelManifiesto<T extends { id: string }>(
+  porSolicitar: readonly T[],
+  seleccion: readonly string[],
+): T[] {
+  const marcados = porSolicitar.filter((trip) => seleccion.includes(trip.id));
+  return marcados.length ? marcados : [...porSolicitar];
+}
+
 export type Pasajero = {
   nombre: string;
   hora: string | null;

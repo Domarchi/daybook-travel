@@ -12,6 +12,7 @@ import {
   nombreDeTipoValido,
   tipoRepetido,
 } from "../../lib/accreditation";
+import { candidatosDelManifiesto } from "../../lib/manifest";
 import { db } from "../../lib/supabase";
 import type { Avisos } from "./use-avisos";
 import type { Datos } from "./use-datos";
@@ -39,12 +40,10 @@ export function useAcreditacion(e: Entrada) {
   // Los viajes que van al manifiesto. Si Katy ya marcó algunos, el manifiesto es
   // de esos y de nadie más: lo que ve en la pantalla es lo que va en el correo.
   // Si no marcó ninguno, son todos los que están por solicitar.
-  const manifestCandidates = useMemo(() => {
-    const marcados = requestableTrips.filter((trip) =>
-      selectedTrips.includes(trip.id),
-    );
-    return marcados.length ? marcados : requestableTrips;
-  }, [requestableTrips, selectedTrips]);
+  const manifestCandidates = useMemo(
+    () => candidatosDelManifiesto(requestableTrips, selectedTrips),
+    [requestableTrips, selectedTrips],
+  );
 
   // Acreditación: de los viajes del manifiesto, los de personas con documentos
   // faltantes o vencidos para la fecha del viaje. Nunca se ocultan: salen del
