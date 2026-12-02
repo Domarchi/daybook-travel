@@ -6,8 +6,13 @@
 // Es quieta. Aparece con un fundido al cargar (`.carta-aparece`), salvo con
 // «reducir movimiento». Se esconde en ventanas angostas para su alto, donde
 // tocaría la tarjeta (`.carta-rosa` en app/globals.css).
+//
+// Con `enElFondo` es la de la carta detrás de las pantallas
+// (components/avion/carta-de-fondo.tsx): solo el círculo, las marcas, la aguja
+// y la N, sin fundido ni coordenadas ni escala. Los colores los pone ahí
+// `.carta-de-fondo`.
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, SVGProps } from "react";
 import { marcasDeLaRosa, pixelesDeKm } from "@/lib/carta-de-vuelo";
 
 const X = 250;
@@ -16,14 +21,21 @@ const RADIO = 64;
 const MARCAS = marcasDeLaRosa();
 const UN_DECIMAL = (n: number) => Math.round(n * 10) / 10;
 
+/** El centro de la rosa en la carta de 1440 × 900 y su radio exterior. */
+export const CENTRO_DE_LA_ROSA = { x: X, y: Y, radio: RADIO };
+
 /** La escala gráfica: 0, 100 y 200 km, centrada bajo la rosa. */
 const CIEN_KM = UN_DECIMAL(pixelesDeKm(100));
 const INICIO_DE_LA_ESCALA = UN_DECIMAL(X - CIEN_KM);
 const Y_DE_LA_ESCALA = Y + 128;
 
-export default function RosaDeLosVientos() {
+export default function RosaDeLosVientos({ enElFondo = false, ...props }: { enElFondo?: boolean } & SVGProps<SVGGElement>) {
   return (
-    <g className="carta-rosa carta-aparece" style={{ "--retardo": "0.4s" } as CSSProperties}>
+    <g
+      className={enElFondo ? "carta-fondo-rosa" : "carta-rosa carta-aparece"}
+      style={enElFondo ? undefined : ({ "--retardo": "0.4s" } as CSSProperties)}
+      {...props}
+    >
       <circle className="carta-rosa-linea" cx={X} cy={Y} r={RADIO} />
       <circle className="carta-rosa-linea" cx={X} cy={Y} r={44} strokeDasharray="2 4" />
       {MARCAS.map(({ angulo, interior }) => {
@@ -46,6 +58,15 @@ export default function RosaDeLosVientos() {
       <text className="carta-rosa-texto" x={X} y={Y - 74} textAnchor="middle">
         N
       </text>
+      {!enElFondo && <Coordenadas />}
+    </g>
+  );
+}
+
+/** Las coordenadas del aeropuerto de Copiapó y la escala gráfica, bajo la rosa. */
+function Coordenadas() {
+  return (
+    <>
       <text className="carta-rosa-texto" x={X} y={Y + 96} textAnchor="middle">
         CPO · 27°16′ S · 70°47′ O
       </text>
@@ -67,6 +88,6 @@ export default function RosaDeLosVientos() {
           </g>
         );
       })}
-    </g>
+    </>
   );
 }
