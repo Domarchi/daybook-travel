@@ -10,6 +10,7 @@ import { estadoDeCompra, puedeCambiarVentana, ventanaValida } from "../../lib/pu
 import { cambioDeCierre, problemaDeCierre, type ModoDeCierre } from "../../lib/cierre";
 import { camposDelFormulario, motivoAutomatico, problemaDeMotivo } from "../../lib/motivo";
 import { cambioDeReserva, esReservable, problemaDeReserva } from "../../lib/reserva";
+import { problemaDeVigencia } from "../../lib/vigencia";
 import { notasConMotivo } from "../../lib/notas";
 import { db } from "../../lib/supabase";
 import { HistoryItem, Person, Trip } from "../../lib/types";
@@ -131,16 +132,11 @@ export function useAccionesViajes(e: Entrada) {
         notes,
         updated_at: new Date().toISOString(),
       };
-      if (
-        (!editTrip || editTrip.date !== trip.date) &&
-        (trip.date < person.start_date ||
-          (person.end_date && trip.date > person.end_date) ||
-          !person.active)
-      ) {
-        throw new Error(
-          "La fecha debe estar dentro de la vigencia de una persona activa.",
-        );
-      }
+      // El diálogo ya lo dice junto a la fecha (lib/vigencia.ts); esto queda
+      // por si llega igual, con el mismo texto.
+      const fueraDeVigencia =
+        !editTrip || editTrip.date !== trip.date ? problemaDeVigencia(person, trip.date) : null;
+      if (fueraDeVigencia) throw new Error(fueraDeVigencia);
       if (
         ["Emitido", "Completado", "No presentado"].includes(trip.status) &&
         !trip.pnr

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { agruparManifiesto, horaDelBloque, textoDeManifiesto } from "./manifest.ts";
+import { readFile } from "node:fs/promises";
+import { agruparManifiesto, candidatosDelManifiesto, horaDelBloque, textoDeManifiesto } from "./manifest.ts";
 import type { Trip } from "./types.ts";
 
 const HOY = "2026-09-10";
@@ -229,4 +230,22 @@ test("la hora de un bloque es la más temprana, y sus pasajeros van por hora y n
   );
   assert.equal(horaDelBloque(bloque), "08:15");
   assert.deepEqual(bloque.pasajeros.map((p) => p.nombre), ["Andrés Rojas", "María Soto", "Juan Pérez"]);
+});
+
+test("candidatos del manifiesto: los marcados o, sin ninguno marcado, todos los por solicitar", () => {
+  const porSolicitar = [{ id: "a" }, { id: "b" }, { id: "c" }];
+  assert.deepEqual(candidatosDelManifiesto(porSolicitar, []).map((t) => t.id), ["a", "b", "c"]);
+  assert.deepEqual(candidatosDelManifiesto(porSolicitar, ["c", "a"]).map((t) => t.id), ["a", "c"]);
+  // Una selección de otra vista (un viaje que no está por solicitar) no cuenta.
+  assert.deepEqual(candidatosDelManifiesto(porSolicitar, ["z"]).map((t) => t.id), ["a", "b", "c"]);
+});
+
+test("abrir el manifiesto no cambia la selección de Viajes", async () => {
+  // Antes, abrirlo sin nada marcado marcaba los 16 pendientes; al cerrarlo,
+  // Viajes ofrecía «Marcar 16 como solicitados», incluidos los 6 que el
+  // manifiesto había dejado fuera por acreditación.
+  const fuente = await readFile(new URL("../app/estado/use-manifiesto.ts", import.meta.url), "utf8");
+  const abrir = /function openManifest\(\) \{([\s\S]*?)\n  \}/.exec(fuente)?.[1] ?? "";
+  assert.ok(abrir.includes('abrirModal("manifest")'), "se encontró openManifest");
+  assert.ok(!abrir.includes("setSelectedTrips"), "openManifest no toca la selección");
 });

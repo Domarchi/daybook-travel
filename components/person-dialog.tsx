@@ -91,7 +91,7 @@ export default function PersonDialog() {
                 name="origin"
                 required
                 defaultValue={editPerson?.origin}
-                placeholder="Santiago"
+                placeholder="Ej. Santiago"
               />
             </Label>
             <Label>

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { observacionesDe } from "../lib/notas";
 import { BAGGAGE_OPTIONS as baggageOptions, TRIP_STATUSES as statuses } from "../lib/types";
 import { ChevronRight } from "lucide-react";
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   MOTIVOS_RAPIDOS,
@@ -16,6 +16,7 @@ import {
   problemaDeMotivo,
 } from "../lib/motivo";
 import { avisoDePrecio, formatoCLP, pideMonto } from "../lib/costs";
+import { problemaDeVigencia } from "../lib/vigencia";
 import { useApp } from "../app/store";
 import { HistorialEnFicha } from "@/components/history-dialog";
 
@@ -68,12 +69,41 @@ export default function TripDialog() {
   const campoMotivo = useRef<HTMLTextAreaElement>(null);
   const pideMotivo = Boolean(editTrip) && motivoSolo === null;
 
+  // La fecha fuera de la vigencia de la persona se dice junto al campo, con el
+  // rango válido, apenas se elige la persona o la fecha (lib/vigencia.ts). Al
+  // editar solo cuenta si la fecha cambió: la base tampoco revisa la que ya tenía.
+  const [errorDeFecha, setErrorDeFecha] = useState("");
+  const campoFecha = useRef<HTMLInputElement>(null);
+  function revisarVigencia(form: HTMLFormElement | null) {
+    if (!form) return "";
+    const valor = (nombre: string) =>
+      (form.elements.namedItem(nombre) as HTMLInputElement | HTMLSelectElement | null)?.value ?? "";
+    const fecha = valor("date");
+    const persona = peopleById.get(editTrip?.person_id ?? valor("person_id"));
+    const problema = editTrip && editTrip.date === fecha ? null : problemaDeVigencia(persona, fecha);
+    setErrorDeFecha(problema ?? "");
+    return problema ?? "";
+  }
+  // Si se abre con persona y fecha ya puestas (desde una ficha o un día de la
+  // Agenda), se revisa de entrada.
+  const formulario = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!editTrip) revisarVigencia(formulario.current);
+    // Solo al abrir: después lo revisan los cambios de persona y fecha.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function revisarCambios(form: HTMLFormElement) {
     if (!editTrip) return;
     setMotivoSolo(motivoAutomatico(editTrip, camposDelFormulario(new FormData(form))));
   }
 
   function enviar(event: FormEvent<HTMLFormElement>) {
+    if (revisarVigencia(event.currentTarget)) {
+      event.preventDefault();
+      campoFecha.current?.focus();
+      return;
+    }
     if (pideMotivo) {
       const problema = problemaDeMotivo(motivo);
       if (problema) {
@@ -106,7 +136,7 @@ export default function TripDialog() {
   }
 
   return (
-    <form onSubmit={enviar} aria-busy={busy}
+    <form ref={formulario} onSubmit={enviar} aria-busy={busy}
       onChange={(event) => revisarCambios(event.currentTarget)}
       className="flex min-h-0 flex-1 flex-col"
     >
@@ -129,12 +159,13 @@ export default function TripDialog() {
               name="person_id"
               required
               defaultValue={editTrip?.person_id ?? newPerson}
-              onChange={(event) =>
+              onChange={(event) => {
                 fillRoute(
                   event.currentTarget.form,
                   event.currentTarget.value,
-                )
-              }
+                );
+                revisarVigencia(event.currentTarget.form);
+              }}
             >
               <option value="" disabled>
                 Seleccionar persona
@@ -156,16 +187,30 @@ export default function TripDialog() {
               </small>
             )}
           </Label>
-          <FormGrid>
-            <Label>
-              Fecha
-              <Input
-                name="date"
-                type="date"
-                required
-                defaultValue={editTrip?.date ?? newDate}
-              />
-            </Label>
+          {/* items-start: con el aviso bajo la fecha, la fila crece y el campo
+              de al lado no se estira. */}
+          <FormGrid className="items-start">
+            <div className="grid content-start gap-2">
+              <Label>
+                Fecha
+                <Input
+                  ref={campoFecha}
+                  name="date"
+                  type="date"
+                  required
+                  defaultValue={editTrip?.date ?? newDate}
+                  aria-invalid={errorDeFecha ? true : undefined}
+                  aria-describedby={errorDeFecha ? "fecha-error" : undefined}
+                  className={errorDeFecha ? "border-danger" : undefined}
+                  onChange={(event) => revisarVigencia(event.currentTarget.form)}
+                />
+              </Label>
+              {errorDeFecha && (
+                <p id="fecha-error" role="alert" className="m-0 text-meta font-semibold text-danger">
+                  {errorDeFecha}
+                </p>
+              )}
+            </div>
             <Label>
               Movimiento
               {editTrip && (

@@ -548,14 +548,25 @@ export default function YearView({
             >
               <ChevronLeft size={18} />
             </Button>
+            {/* En el teléfono «septiembre de 2026» no cabía junto al ícono del
+                calendario y el año se cortaba («202»). Ahí el ícono se esconde
+                y tocar el campo abre el selector. */}
             <Input
-              className="w-[190px] border-0 bg-transparent px-[9px] py-[6px] text-meta font-bold max-[760px]:w-[100px] max-[760px]:flex-1 max-[760px]:px-1"
+              className="w-[190px] border-0 bg-transparent px-[9px] py-[6px] text-meta font-bold max-[760px]:w-[100px] max-[760px]:flex-1 max-[760px]:px-1 max-[760px]:text-center max-[760px]:[&::-webkit-calendar-picker-indicator]:hidden"
               aria-label="Ir a mes y año"
               type="month"
               min="0001-01"
               max="9999-12"
               value={month}
               onChange={(event) => navigateMonth(event.target.value)}
+              onClick={(event) => {
+                if (!window.matchMedia("(width <= 760px)").matches) return;
+                try {
+                  event.currentTarget.showPicker();
+                } catch {
+                  // Sin selector (navegador viejo o ya abierto): se escribe a mano.
+                }
+              }}
             />
             <Button
               type="button"
@@ -572,7 +583,7 @@ export default function YearView({
             </Button>
             <Button
               type="button"
-              className="ml-[2px] border-line-strong bg-surface-soft"
+              className="ml-[2px] border-line-strong bg-surface-soft max-[760px]:px-[10px]"
               onClick={goToday}
             >
               Hoy

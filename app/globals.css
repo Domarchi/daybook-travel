@@ -765,6 +765,15 @@ small {
   }
 }
 
+/* Las rutas, solo desde 1200 px. Con la escala fija quedan siempre a la misma
+   distancia de la esquina de arriba a la derecha; en un área más angosta esa
+   esquina ya alcanza el aviso de la demostración y la línea «CPO · 27°16′ S». */
+@media (width < 1200px) {
+  .carta-fondo-rutas {
+    display: none;
+  }
+}
+
 /* En el teléfono no hay riel al lado y el contenido ocupa todo el ancho: solo
    la rejilla con los paralelos que llevan rótulo y el brillo. Sin rutas (cruzaban
    el título) ni rosa (esa esquina es de Bita), y la carta se apaga antes, hacia
@@ -779,9 +788,10 @@ small {
     display: none;
   }
 
-  /* Los rótulos de canto, dentro del margen de 16 px. */
+  /* Los rótulos de canto, dentro del margen de 16 px y sin tocar el borde
+     (con 9 px quedaban a menos de un píxel). */
   .carta-fondo-rotulos {
-    transform: translateX(9px);
+    transform: translateX(8px);
   }
 }
 

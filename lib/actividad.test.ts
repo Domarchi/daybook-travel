@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { agruparPorDia, describir, diaDe, juntarLlegadas, nombreDelDia } from "./actividad.ts";
+import { agruparPorDia, describir, diaDe, idsDesconocidos, juntarLlegadas, nombreDelDia } from "./actividad.ts";
 import type { HistoryItem } from "./types.ts";
 
 const mapas = {
@@ -97,4 +97,25 @@ test("juntarLlegadas sin nada nuevo deja la lista como estaba", () => {
   const junto = juntarLlegadas(actuales, [{ id: 1, created_at: "2026-12-02T12:00:00Z" }]);
   assert.deepEqual(junto.items, actuales);
   assert.deepEqual(junto.llegadas, []);
+});
+
+test("idsDesconocidos: los viajes y personas que la actividad nombra y la pantalla no tiene", () => {
+  assert.deepEqual(
+    idsDesconocidos([entrada({ entity: "trips", record_id: "v1", after_data: viaje() })], mapas),
+    [],
+    "todo conocido: no hace falta recargar",
+  );
+  assert.deepEqual(
+    idsDesconocidos(
+      [
+        // Otra persona creó un viaje de alguien que también acaba de crear.
+        entrada({ entity: "trips", record_id: "v9", action: "INSERT", after_data: viaje({ id: "v9", person_id: "p9" }) }),
+        entrada({ id: 2, entity: "people", record_id: "p9", action: "INSERT", after_data: { name: "NUEVA" } }),
+        entrada({ id: 3, entity: "person_documents", record_id: "d1", after_data: { person_id: "p8", type_id: "t1" } }),
+        entrada({ id: 4, entity: "person_documents", record_id: "d2", after_data: { person_id: "p1", type_id: "t1" } }),
+      ],
+      mapas,
+    ),
+    ["v9", "p9", "p8"],
+  );
 });

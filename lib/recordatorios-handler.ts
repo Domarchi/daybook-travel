@@ -40,6 +40,20 @@ export function canalesConfigurados(entorno: EntornoDeRecordatorios) {
   };
 }
 
+/**
+ * Los canales por los que el recordatorio llega de verdad: además de la
+ * configuración de cada canal, el cron necesita su secreto y la llave de
+ * servicio para leer la base. Mis vuelos lo usa para no prometer un aviso que
+ * nunca sale. Solo devuelve sí o no por canal: ningún valor sale de aquí.
+ */
+export function canalesDeRecordatorio(
+  entorno: EntornoDeRecordatorios & Record<string, string | undefined>,
+) {
+  const corre = Boolean(entorno.CRON_SECRET && entorno.NEXT_PUBLIC_SUPABASE_URL && entorno.SUPABASE_SERVICE_ROLE_KEY);
+  const canales = canalesConfigurados(entorno);
+  return { correo: corre && canales.correo, whatsapp: corre && canales.whatsapp };
+}
+
 export async function manejarRecordatorios({
   request,
   entorno,

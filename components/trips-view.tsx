@@ -19,6 +19,7 @@ import { StatusPill } from "@/components/ui/status-pill";
 import { TableWrap } from "@/components/ui/table-wrap";
 import {
   CASILLA_TOQUE,
+  ACCIONES,
   CELDA_ACCIONES,
   CELDA_PRINCIPAL,
   CELDA_SELECCION,
@@ -333,6 +334,8 @@ export default function TripsView() {
             className="flex min-h-[58px] items-center justify-between gap-4 rounded-md border border-line-strong bg-surface py-[7px] pr-2 pl-[15px] opacity-0 shadow-[0_10px_35px_rgba(0,0,0,0.1)] transition-opacity duration-[160ms] ease-[var(--ease-out)] group-data-[abierto]:opacity-100 max-[760px]:flex-col max-[760px]:items-stretch max-[760px]:p-3"
             role="status"
             aria-hidden={selectedTrips.length === 0 ? true : undefined}
+            /* Cerrada solo está transparente: `inert` saca sus botones del Tab. */
+            inert={selectedTrips.length === 0 ? true : undefined}
           >
             <span>
               <strong>{cuentaSeleccion}</strong>{" "}
@@ -401,7 +404,9 @@ export default function TripsView() {
           aria-label="Listado de viajes"
           tabIndex={0}
         >
-          <Table>
+          {/* A 1280 px con el riel el área mide 967 px: la tabla cabe sin
+              desplazarse de lado (con 980 de mínimo se cortaba el historial). */}
+          <Table className="min-w-[880px]">
             <THead>
               <tr>
                 <Th className={CELDA_SELECCION}>
@@ -531,21 +536,26 @@ export default function TripsView() {
                   </Td>
                   <Td data-label="Reserva">{trip.pnr || "—"}</Td>
                   <Td data-label="Acciones" className={CELDA_ACCIONES}>
-                    <Button
-                      type="button"
-                      className="px-[10px]"
-                      onClick={() => openTrip(trip)}
-                    >
-                      Abrir <ArrowUpRight size={15} />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="icon"
-                      aria-label={`Ver historial de ${personName(trip.person_id)}`}
-                      onClick={() => void showHistory(trip)}
-                    >
-                      <Clock size={16} />
-                    </Button>
+                    <div className={ACCIONES}>
+                      <Button
+                        type="button"
+                        className="px-[10px]"
+                        onClick={() => openTrip(trip)}
+                      >
+                        {/* Entre 761 y 1365 px queda solo la flecha: así la tabla cabe
+                            a 1280 con el riel abierto. El texto sigue para el lector. */}
+                        <span className="min-[761px]:max-[1365px]:sr-only">Abrir</span>
+                        <ArrowUpRight size={15} />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="icon"
+                        aria-label={`Ver historial de ${personName(trip.person_id)}`}
+                        onClick={() => void showHistory(trip)}
+                      >
+                        <Clock size={16} />
+                      </Button>
+                    </div>
                   </Td>
                 </Tr>
               ))}

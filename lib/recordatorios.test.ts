@@ -7,7 +7,7 @@ import {
   textoDeWhatsapp,
 } from "./recordatorios.ts";
 import { limpiarParametro, enviarPorWhatsapp } from "./send-whatsapp.ts";
-import { manejarRecordatorios } from "./recordatorios-handler.ts";
+import { canalesDeRecordatorio, manejarRecordatorios } from "./recordatorios-handler.ts";
 import type { MensajeDeCorreo } from "./send-mail.ts";
 import type { MensajeDeWhatsapp } from "./send-whatsapp.ts";
 
@@ -160,4 +160,20 @@ test("simular arma los mensajes sin mandar nada, aunque falten los canales", asy
   assert.equal(cuerpo.whatsapps.length, 2);
   assert.match(cuerpo.whatsapps[0].texto, /Código de reserva: ABC123/);
   assert.equal(simulado.correos.length + simulado.whatsapps.length, 0);
+});
+
+test("canalesDeRecordatorio: un canal cuenta solo si el cron puede correr y el canal está completo", () => {
+  const cron = { CRON_SECRET: "s", NEXT_PUBLIC_SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "k" };
+  const correo = { RESEND_API_KEY: "r", ALERT_FROM: "Daybook <avisos@x.cl>" };
+  const whatsapp = { WHATSAPP_TOKEN: "t", WHATSAPP_PHONE_NUMBER_ID: "1", WHATSAPP_TEMPLATE: "recordatorio" };
+  assert.deepEqual(canalesDeRecordatorio({}), { correo: false, whatsapp: false }, "producción hoy: nada configurado");
+  assert.deepEqual(canalesDeRecordatorio({ ...cron }), { correo: false, whatsapp: false });
+  assert.deepEqual(canalesDeRecordatorio({ ...correo, ...whatsapp }), { correo: false, whatsapp: false }, "sin el secreto el cron no corre");
+  assert.deepEqual(canalesDeRecordatorio({ ...cron, ...correo, ...whatsapp, SUPABASE_SERVICE_ROLE_KEY: "" }), { correo: false, whatsapp: false }, "sin la llave de servicio no lee la base");
+  assert.deepEqual(canalesDeRecordatorio({ ...cron, ...correo }), { correo: true, whatsapp: false });
+  assert.deepEqual(canalesDeRecordatorio({ ...cron, ...whatsapp, ALERT_FROM: "x" }), { correo: false, whatsapp: true });
+  assert.deepEqual(canalesDeRecordatorio({ ...cron, ...whatsapp, WHATSAPP_TEMPLATE: "" }), { correo: false, whatsapp: false });
+  assert.deepEqual(canalesDeRecordatorio({ ...cron, ...correo, ...whatsapp }), { correo: true, whatsapp: true });
+  // Solo sí o no: ningún valor del entorno pasa a la respuesta.
+  assert.deepEqual(Object.values(canalesDeRecordatorio({ ...cron, ...correo, ...whatsapp })).map((valor) => typeof valor), ["boolean", "boolean"]);
 });

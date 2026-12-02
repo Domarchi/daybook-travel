@@ -117,6 +117,13 @@ async function planificarYSolicitar(cdpPort, appUrl) {
     // Viajes: marcar uno, ver el manifiesto y marcarlo como solicitado.
     await ir(cdp, "Viajes");
     await waitUntil(cdp, `!!document.querySelector("tbody input[type=checkbox]")`, "viajes planificados para marcar");
+    // Sin nada marcado el manifiesto lleva todos los pendientes, pero abrirlo y
+    // cerrarlo no deja nada marcado en Viajes.
+    await cdp.evaluate(`window.__clic("Lista para solicitar", document.querySelector("main"))`);
+    await waitUntil(cdp, `(document.querySelector(".dialog textarea")?.value ?? "").includes("Total:")`, "el manifiesto de todos los pendientes");
+    await cdp.evaluate(`window.__clic("Cerrar", document.querySelector(".dialog"))`);
+    await waitUntil(cdp, `!document.querySelector(".dialog")`, "cerrar el manifiesto sin marcar");
+    assert.equal(await cdp.evaluate(`document.querySelectorAll("tbody input[type=checkbox]:checked").length`), 0, "cerrar el manifiesto no deja viajes marcados");
     await cdp.evaluate(`document.querySelector("tbody input[type=checkbox]").click()`);
     await waitUntil(cdp, `!!window.__boton("Marcar 1 como solicitado")`, "la barra de selección");
     await cdp.evaluate(`window.__clic("Lista para solicitar", document.querySelector("main"))`);
@@ -771,7 +778,10 @@ async function misVuelos(cdpPort, appUrl) {
     assert.match(primero, /DEMO01/);
     assert.match(primero, /Pasaje listo/);
     assert.match(texto, /Pasaje por confirmar/);
-    assert.match(texto, /aviso por WhatsApp/);
+    // Sin WhatsApp ni correo configurados en el servidor (así corre esta prueba)
+    // no se promete un aviso que nunca sale; queda el calendario.
+    assert.doesNotMatch(texto, /te llega un aviso|pide a la coordinación que agregue/);
+    assert.match(texto, /Agrega tus vuelos al calendario/);
     assert.equal(await telefono.evaluate(`!!document.querySelector("[data-mis-vuelos-calendario]")`), true, "el botón del calendario");
     assert.equal(await telefono.evaluate(`document.documentElement.scrollWidth`), 390, "nada se sale a 390 px");
 

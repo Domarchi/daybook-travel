@@ -50,8 +50,10 @@ export function useManifiesto(e: Entrada) {
   } = e;
 
   // El manifiesto: los viajes por solicitar de la vista, agrupados por día y
-  // ruta, para copiarlos a un correo. Deja esos viajes seleccionados para que,
-  // una vez enviado el correo, se marquen como solicitados en un solo paso.
+  // ruta, para copiarlos a un correo. Son los marcados o, sin ninguno marcado,
+  // todos (`candidatosDelManifiesto` en lib/manifest.ts). Abrirlo no toca la
+  // selección: «Marcar como solicitados» del diálogo pasa exactamente lo que el
+  // manifiesto muestra, y al cerrarlo Viajes queda como estaba.
   function openManifest() {
     if (!requestableTrips.length) {
       setNotice(avisoDeError("No hay viajes futuros por solicitar con estos filtros."));
@@ -60,12 +62,6 @@ export function useManifiesto(e: Entrada) {
     clearMessages();
     // Cada manifiesto parte sin excepciones: una aprobación de ayer no vale hoy.
     setConAcreditacionAprobada([]);
-    // Si ya hay viajes marcados no se tocan: pisarlos hacía que quien marcaba
-    // tres terminara marcando trece como solicitados sin darse cuenta.
-    const hayMarcados = requestableTrips.some((trip) =>
-      selectedTrips.includes(trip.id),
-    );
-    if (!hayMarcados) setSelectedTrips(requestableTrips.map((trip) => trip.id));
     abrirModal("manifest");
   }
 

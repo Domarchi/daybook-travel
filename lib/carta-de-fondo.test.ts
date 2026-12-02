@@ -7,15 +7,20 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import {
   aeropuertosDelFondo,
+  ALTO_CUBIERTO,
+  ANCHO_CUBIERTO,
+  ESCALA_DEL_FONDO,
   FONDO_DE_LA_VISTA,
+  meridianosDelFondo,
   paralelosDelFondo,
   rotuloDeLatitud,
   rutasDelFondo,
   SUBIDA_DE_LA_CARTA,
   VISTA_DEL_FONDO,
+  X_DE_LA_REJILLA,
 } from "./carta-de-fondo.ts";
 import { puntoDelArco } from "./avion-en-ruta.ts";
-import { AEROPUERTOS_DE_LA_CARTA, arcoDelVuelo, paralelos, yDeLatitud } from "./carta-de-vuelo.ts";
+import { AEROPUERTOS_DE_LA_CARTA, ANCHO_DE_LA_CARTA, arcoDelVuelo, meridianos, paralelos } from "./carta-de-vuelo.ts";
 
 const leer = (ruta: string) => readFile(new URL(`../${ruta}`, import.meta.url), "utf8");
 
@@ -23,20 +28,20 @@ test("rotuloDeLatitud: como en la carta de la entrada", () => {
   assert.equal(rotuloDeLatitud(26), "26° S");
 });
 
-test("paralelos del fondo: los de la carta hasta 38° S, con rótulo cada 4° y el resto solo en pantallas anchas", () => {
+test("paralelos del fondo: los de la carta, extendidos hasta 56° S, con rótulo cada 4° y el resto solo en pantallas anchas", () => {
   const lista = paralelosDelFondo();
   assert.deepEqual(
     lista.map(({ grados, y }) => ({ grados, y })),
-    paralelos(24, 38),
-    "la misma rejilla que la entrada",
+    paralelos(24, 56),
+    "la misma rejilla que la entrada, más larga",
   );
   assert.deepEqual(
     lista.filter(({ rotulo }) => rotulo).map(({ rotulo }) => rotulo),
-    ["24° S", "28° S", "32° S", "36° S"],
+    ["24° S", "28° S", "32° S", "36° S", "40° S", "44° S", "48° S", "52° S", "56° S"],
   );
   assert.deepEqual(
     lista.filter(({ soloAncho }) => soloAncho).map(({ grados }) => grados),
-    [26, 30, 34, 38],
+    [26, 30, 34, 38, 42, 46, 50, 54],
   );
   assert.ok(
     lista.every(({ rotulo, soloAncho }) => (rotulo === null) === soloAncho),
@@ -44,13 +49,37 @@ test("paralelos del fondo: los de la carta hasta 38° S, con rótulo cada 4° y 
   );
 });
 
-test("la carta subida: la vista empieza 280 px más abajo y la rejilla la cubre hasta el final", () => {
+test("la carta subida: la vista empieza 280 px más abajo y la rejilla cubre ventanas anchas y altas", () => {
   assert.equal(VISTA_DEL_FONDO, `0 ${SUBIDA_DE_LA_CARTA} 1440 900`);
   assert.equal(FONDO_DE_LA_VISTA, SUBIDA_DE_LA_CARTA + 900);
   const ys = paralelosDelFondo().map(({ y }) => y);
   assert.ok(ys.some((y) => y > SUBIDA_DE_LA_CARTA && y < SUBIDA_DE_LA_CARTA + 150), "hay un paralelo arriba");
-  assert.ok(Math.max(...ys) > FONDO_DE_LA_VISTA - 200, "y otro cerca del borde de abajo");
-  assert.equal(yDeLatitud(38), Math.max(...ys));
+  // Con la escala fija, lo que se ve de la carta crece con la ventana: la
+  // rejilla sigue más allá del dibujo de la entrada.
+  assert.ok(Math.max(...ys) >= SUBIDA_DE_LA_CARTA + ALTO_CUBIERTO / ESCALA_DEL_FONDO, "los paralelos bajan hasta el alto cubierto");
+  const xs = meridianosDelFondo();
+  assert.equal(X_DE_LA_REJILLA, xs[0]);
+  assert.ok(ANCHO_DE_LA_CARTA - xs[0] >= ANCHO_CUBIERTO / ESCALA_DEL_FONDO, "los meridianos llegan al ancho cubierto");
+  for (const x of meridianos()) assert.ok(xs.includes(x), `incluye el meridiano ${x} de la entrada`);
+  assert.ok(xs.every((x, i) => i === 0 || x - xs[i - 1] === 160), "cada 160 px, como en la entrada");
+});
+
+test("con la escala fija, las rutas quedan siempre en la misma esquina de arriba a la derecha", () => {
+  // En píxeles de pantalla, medidos desde esa esquina: no dependen del tamaño
+  // de la ventana. Antes, en una ventana alta la carta crecía al doble y las
+  // rutas bajaban hasta el aviso de la demostración y los filtros.
+  let masBaja = 0;
+  let masLejos = 0;
+  for (const { arco } of rutasDelFondo()) {
+    for (let t = 0; t <= 1; t += 0.01) {
+      const { x, y } = puntoDelArco(arco, t);
+      if (y < SUBIDA_DE_LA_CARTA) continue; // fuera de la vista, sobre la cabecera
+      masBaja = Math.max(masBaja, (y - SUBIDA_DE_LA_CARTA) * ESCALA_DEL_FONDO);
+      masLejos = Math.max(masLejos, (ANCHO_DE_LA_CARTA - x) * ESCALA_DEL_FONDO);
+    }
+  }
+  assert.ok(masBaja <= 140, `la ruta más baja queda a ${masBaja} px, sobre el título`);
+  assert.ok(masLejos <= 380, `y a lo más a ${masLejos} px del borde derecho`);
 });
 
 test("rutas del fondo: los arcos de la carta, las dos desde Copiapó", () => {
@@ -96,9 +125,19 @@ test("aeropuertos del fondo: los extremos de las rutas, sin repetir, con el romb
 test("en el teléfono no hay rutas ni rosa: su grupo y su capa llevan data-solo-ancho", async () => {
   const capa = await leer("components/avion/carta-de-fondo.tsx");
   assert.match(capa, /<g className="carta-fondo-rutas" data-solo-ancho="">/);
-  assert.match(capa, /preserveAspectRatio="xMaxYMax slice" width="100%" height="100%" data-solo-ancho="">\s*<RosaDeLosVientos enElFondo/);
+  assert.match(capa, /<g transform=\{`translate\(\$\{-ANCHO\} \$\{-ALTO\}\)`\} data-solo-ancho="">\s*<svg[^>]*>\s*<RosaDeLosVientos enElFondo/);
   const css = await cssDelFondo();
   assert.match(css, /@media \(width < 820px\) \{[\s\S]*?\.carta-de-fondo \[data-solo-ancho\] \{\s*display: none;/);
+});
+
+test("las rutas se ven solo desde 1200 px, y la carta no se estira con la ventana", async () => {
+  // Bajo 1200 px la esquina de las rutas ya alcanza el aviso de la
+  // demostración y la línea «CPO · 27°16′ S» (medido en la Agenda).
+  const css = await cssDelFondo();
+  assert.match(css, /@media \(width < 1200px\) \{\s*\.carta-fondo-rutas \{\s*display: none;/);
+  const capa = await leer("components/avion/carta-de-fondo.tsx");
+  assert.doesNotMatch(capa, /slice/, "sin preserveAspectRatio slice: la escala no depende de la ventana");
+  assert.match(capa, /ESCALA_DEL_FONDO/);
 });
 
 /** El bloque de app/globals.css de la carta de fondo, desde su comentario hasta el siguiente dibujo. */

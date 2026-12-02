@@ -8,6 +8,7 @@ import {
   leerMisVuelos,
   mensajeDeCodigo,
   separarViajes,
+  textoDeRecordatorios,
 } from "./mis-vuelos.ts";
 
 const crudo = {
@@ -104,4 +105,36 @@ test("sin señal lo dice; cualquier otro error, el texto por omisión", async ()
   assert.equal(mensajeDeFalla(new TypeError("Failed to fetch"), "x"), "Sin conexión. Revisa la señal e intenta de nuevo.");
   assert.equal(mensajeDeFalla({ message: "permission denied for function worker_trips", code: "42501" }, "No se pudo."), "No se pudo.");
   assert.equal(mensajeDeFalla(null, "No se pudo."), "No se pudo.");
+});
+
+test("el aviso del día antes solo nombra canales que el servidor tiene configurados", () => {
+  const ninguno = { correo: false, whatsapp: false };
+  const ambos = { correo: true, whatsapp: true };
+  const conTodo = { tieneTelefono: true, tieneCorreo: true };
+  const sinNada = { tieneTelefono: false, tieneCorreo: false };
+  // Sin canales en el servidor no se promete nada, tenga la ficha lo que tenga.
+  assert.equal(textoDeRecordatorios(conTodo, ninguno), null);
+  assert.equal(textoDeRecordatorios(sinNada, ninguno), null);
+  assert.equal(
+    textoDeRecordatorios(conTodo, ambos),
+    "El día antes de cada vuelo con pasaje te llega un aviso por WhatsApp y por correo.",
+  );
+  // La ficha tiene los dos datos, pero solo un canal está configurado.
+  assert.equal(
+    textoDeRecordatorios(conTodo, { correo: true, whatsapp: false }),
+    "El día antes de cada vuelo con pasaje te llega un aviso por correo.",
+  );
+  assert.equal(
+    textoDeRecordatorios(conTodo, { correo: false, whatsapp: true }),
+    "El día antes de cada vuelo con pasaje te llega un aviso por WhatsApp.",
+  );
+  // Tiene teléfono, pero solo sale el correo: se le pide el correo, no el teléfono.
+  assert.equal(
+    textoDeRecordatorios({ tieneTelefono: true, tieneCorreo: false }, { correo: true, whatsapp: false }),
+    "Para recibir un aviso el día antes, pide a la coordinación que agregue tu correo.",
+  );
+  assert.equal(
+    textoDeRecordatorios(sinNada, ambos),
+    "Para recibir un aviso el día antes, pide a la coordinación que agregue tu teléfono o tu correo.",
+  );
 });
