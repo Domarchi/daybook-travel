@@ -117,12 +117,19 @@ export const CELDA_SELECCION = [
   "max-[760px]:justify-start max-[760px]:bg-surface-soft",
 ].join(" ");
 
-/** La celda de acciones: botones a la derecha y sin raya abajo en tarjeta. */
+/**
+ * La celda de acciones: sin raya abajo en tarjeta. La celda sigue siendo una
+ * celda de tabla; los botones van en un div adentro con `ACCIONES`. Con el
+ * `flex` en el `<td>` la celda dejaba de alinearse con la fila y, en una fila
+ * alta, la raya de abajo quedaba cortada bajo los botones.
+ */
 export const CELDA_ACCIONES = [
-  "flex items-center justify-end gap-[6px]",
   "max-[760px]:col-span-full max-[760px]:justify-end max-[760px]:gap-[6px]",
   "max-[760px]:border-b-0 max-[760px]:before:mr-auto",
 ].join(" ");
+
+/** Los botones de la celda de acciones, a la derecha. */
+export const ACCIONES = "flex items-center justify-end gap-[6px]";
 
 /** La celda principal: en tarjeta ocupa toda la fila y no muestra titulo. */
 export const CELDA_PRINCIPAL = [
