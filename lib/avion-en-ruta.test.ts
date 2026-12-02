@@ -4,8 +4,10 @@ import {
   avanceDelVuelo,
   codigoDeAeropuerto,
   curvaDeVuelo,
+  invertirArco,
   poseDelAvion,
   puntoDelArco,
+  puntoPorLargo,
   rutaConCodigos,
   rutaDelAviso,
   trazoDelArco,
@@ -101,4 +103,46 @@ test("puntoDelArco: extremos, mitad y tangente", () => {
 
 test("poseDelAvion escribe el transform del avión", () => {
   assert.equal(poseDelAvion({ x: 200, y: 40, angulo: 0 }), "translate(200.00 40.00) rotate(0.0)");
+});
+
+test("invertirArco da el mismo arco al revés", () => {
+  const vuelta = invertirArco(ARCO);
+  assert.equal(trazoDelArco(vuelta), "M356 86 Q200 -6 44 86");
+  const ida = puntoDelArco(ARCO, 0.25);
+  const regreso = puntoDelArco(vuelta, 0.75);
+  assert.ok(Math.abs(ida.x - regreso.x) < 1e-9 && Math.abs(ida.y - regreso.y) < 1e-9, "pasa por los mismos puntos");
+  assert.ok(Math.abs(Math.abs(ida.angulo - regreso.angulo) - 180) < 1e-9, "apuntando al otro lado");
+});
+
+test("puntoPorLargo: extremos y mitad de un arco simétrico", () => {
+  const inicio = puntoPorLargo(ARCO, 0);
+  assert.deepEqual([inicio.x, inicio.y], [44, 86]);
+  const fin = puntoPorLargo(ARCO, 1);
+  assert.deepEqual([fin.x, fin.y], [356, 86]);
+  const mitad = puntoPorLargo(ARCO, 0.5);
+  assert.ok(Math.abs(mitad.x - 200) < 1e-6 && Math.abs(mitad.y - 40) < 1e-6);
+  assert.deepEqual(puntoPorLargo(ARCO, -1), puntoPorLargo(ARCO, 0), "no se sale del arco");
+  assert.deepEqual(puntoPorLargo(ARCO, 2), puntoPorLargo(ARCO, 1));
+});
+
+test("puntoPorLargo avanza parejo en un arco que no es simétrico", () => {
+  // SCL → CJC de la carta de la entrada: la curva se abre hacia un lado.
+  const torcido: Arco = { desde: { x: 1170, y: 760 }, control: { x: 1340, y: 440 }, hasta: { x: 1200, y: 130 } };
+  const tramos = [];
+  let anterior = puntoPorLargo(torcido, 0);
+  for (let i = 1; i <= 10; i++) {
+    const punto = puntoPorLargo(torcido, i / 10);
+    tramos.push(Math.hypot(punto.x - anterior.x, punto.y - anterior.y));
+    anterior = punto;
+  }
+  const mayor = Math.max(...tramos);
+  const menor = Math.min(...tramos);
+  assert.ok(mayor / menor < 1.02, `tramos parejos: ${tramos.map((t) => t.toFixed(1)).join(", ")}`);
+  // Con el parámetro de la curva, en cambio, los tramos no son parejos.
+  const porParametro = [0.1, 0.5].map((t) => {
+    const a = puntoDelArco(torcido, t - 0.1);
+    const b = puntoDelArco(torcido, t);
+    return Math.hypot(b.x - a.x, b.y - a.y);
+  });
+  assert.ok(Math.abs(porParametro[0] - porParametro[1]) > 5);
 });

@@ -7,6 +7,7 @@ import BrandMark from "@/components/ui/brand-mark";
 import ThemeToggle from "@/components/ui/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Input, Label } from "@/components/ui/field";
+import ArcoDeLaEntrada from "@/components/avion/arco-de-la-entrada";
 import AvionCargando from "@/components/avion/avion-cargando";
 import MapaDeRutas from "@/components/avion/mapa-de-rutas";
 import { SectionKicker } from "@/components/ui/section-kicker";
@@ -36,8 +37,10 @@ export function LoadingView() {
 // La obra continúa.") con las rutas, y a la derecha el formulario. Se quitó por
 // decisión de Joaquín: quien entra aquí ya sabe qué es esto y viene a entrar,
 // no a que le expliquen el producto. Queda el formulario solo, centrado. Detrás,
-// tenue y solo en pantallas anchas, el mapa de las rutas de la obra
-// (components/avion/mapa-de-rutas.tsx); la tarjeta no cambia.
+// tenue, la carta de vuelo con las rutas de la obra en pantallas anchas
+// (components/avion/mapa-de-rutas.tsx) y, en las angostas, el arco CPO → SCL
+// dentro de la cabecera (components/avion/arco-de-la-entrada.tsx). La tarjeta
+// no cambia.
 export function LoginView({
   theme,
   toggleTheme,
@@ -61,6 +64,7 @@ export function LoginView({
     <main className="relative isolate grid min-h-screen grid-rows-[auto_1fr_auto] bg-bg px-[clamp(22px,5vw,74px)] pb-[22px] max-[760px]:px-[18px] max-[760px]:pb-4">
       <MapaDeRutas />
       <header className="relative z-[1] flex min-h-[76px] max-[760px]:min-h-16 items-center justify-between gap-5 border-b border-line py-3">
+        <ArcoDeLaEntrada />
         <BrandIdentity />
         <div className="flex items-center gap-[14px] text-overline font-bold tracking-[0.09em] text-muted">
           <ThemeToggle theme={theme} onToggle={toggleTheme} compact />

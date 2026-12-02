@@ -152,3 +152,42 @@ export function puntoDelArco({ desde, control, hasta }: Arco, t: number) {
 /** El `transform` que pone el avión en el punto y lo gira sobre la tangente. */
 export const poseDelAvion = (punto: { x: number; y: number; angulo: number }) =>
   `translate(${punto.x.toFixed(2)} ${punto.y.toFixed(2)}) rotate(${punto.angulo.toFixed(1)})`;
+
+/** El mismo arco recorrido al revés, para el vuelo de vuelta. */
+export const invertirArco = ({ desde, control, hasta }: Arco): Arco => ({ desde: hasta, control, hasta: desde });
+
+const MUESTRAS_DEL_ARCO = 64;
+const largosPorArco = new WeakMap<Arco, number[]>();
+
+/** El largo recorrido hasta cada una de las muestras del arco, de 0 al largo total. */
+function largosDelArco(arco: Arco): number[] {
+  const guardados = largosPorArco.get(arco);
+  if (guardados) return guardados;
+  const largos = [0];
+  let anterior = puntoDelArco(arco, 0);
+  for (let i = 1; i <= MUESTRAS_DEL_ARCO; i++) {
+    const punto = puntoDelArco(arco, i / MUESTRAS_DEL_ARCO);
+    largos.push(largos[i - 1] + Math.hypot(punto.x - anterior.x, punto.y - anterior.y));
+    anterior = punto;
+  }
+  largosPorArco.set(arco, largos);
+  return largos;
+}
+
+/**
+ * El punto del arco cuando ya se recorrió `fraccion` de su largo (0 a 1), con
+ * su tangente. En un arco que no es simétrico, `puntoDelArco` avanza más rápido
+ * en un tramo que en otro; este va parejo, como `getPointAtLength`, y calza con
+ * la punta de una estela dibujada con `pathLength={1}`. A diferencia de
+ * `getPointAtLength`, sirve sin navegador: el servidor dibuja con él la pose
+ * quieta.
+ */
+export function puntoPorLargo(arco: Arco, fraccion: number) {
+  const largos = largosDelArco(arco);
+  const meta = Math.min(1, Math.max(0, fraccion)) * largos[MUESTRAS_DEL_ARCO];
+  let i = 1;
+  while (i < MUESTRAS_DEL_ARCO && largos[i] < meta) i++;
+  const tramo = largos[i] - largos[i - 1];
+  const dentro = tramo > 0 ? (meta - largos[i - 1]) / tramo : 0;
+  return puntoDelArco(arco, (i - 1 + dentro) / MUESTRAS_DEL_ARCO);
+}
