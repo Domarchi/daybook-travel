@@ -77,6 +77,34 @@ export function describir(item: HistoryItem, mapas: Mapas): Entrada {
 }
 
 /**
+ * Los viajes y personas que nombra la actividad y que la pantalla todavía no
+ * tiene cargados: casi siempre, algo que otra persona acaba de crear. Mientras
+ * falten, esa fila no ofrece «Abrir» y dice «Persona»; con esta lista la vista
+ * pide la recarga de datos en vez de esperar al minuto siguiente.
+ */
+export function idsDesconocidos(
+  items: Pick<HistoryItem, "entity" | "record_id" | "after_data">[],
+  conocidos: { trips: ReadonlyMap<string, unknown>; people: ReadonlyMap<string, unknown> },
+): string[] {
+  const faltan = new Set<string>();
+  const persona = (id: string) => {
+    if (id && !conocidos.people.has(id)) faltan.add(id);
+  };
+  for (const item of items) {
+    const despues = item.after_data ?? {};
+    if (item.entity === "trips") {
+      if (item.record_id && !conocidos.trips.has(item.record_id)) faltan.add(item.record_id);
+      persona(texto(despues.person_id));
+    } else if (item.entity === "people") {
+      persona(item.record_id ?? "");
+    } else if (item.entity === "person_documents") {
+      persona(texto(despues.person_id));
+    }
+  }
+  return [...faltan];
+}
+
+/**
  * El día de una marca de tiempo, en Santiago, como AAAA-MM-DD. Lo que pasó a
  * las 23:30 en Copiapó es de ese día, aunque en UTC ya sea el siguiente.
  */

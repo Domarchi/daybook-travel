@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { filaEnCascada, useCascadaAlLlegar } from "@/components/ui/cascada";
 import { EsqueletoDeLista } from "@/components/ui/esqueleto";
-import { ENTIDADES_DE_ACTIVIDAD, agruparPorDia, describir, juntarLlegadas } from "../lib/actividad";
+import { ENTIDADES_DE_ACTIVIDAD, agruparPorDia, describir, idsDesconocidos, juntarLlegadas } from "../lib/actividad";
 import { localDate } from "../lib/format";
 import { esNovedad, textoDeNovedades } from "../lib/novedades";
 import { db } from "../lib/supabase";
@@ -43,7 +43,7 @@ function autorDe(item: HistoryItem) {
 }
 
 export default function ActivityView() {
-  const { demo, documentTypes, marcarActividadVista, openPerson, openTrip, people, trips, userId, visitaAnterior } =
+  const { demo, documentTypes, marcarActividadVista, openPerson, openTrip, people, reload, trips, userId, visitaAnterior } =
     useApp();
   const [items, setItems] = useState<HistoryItem[] | null>(null);
   const [hayMas, setHayMas] = useState(false);
@@ -84,13 +84,21 @@ export default function ActivityView() {
   const [llegadas, setLlegadas] = useState<ReadonlySet<number>>(() => new Set());
   const itemsActuales = useRef(items);
   itemsActuales.current = items;
+  const cargandoAhora = useRef(cargando);
+  cargandoAhora.current = cargando;
 
   useEffect(() => {
     if (demo) return;
     let vigente = true;
     const revisar = async () => {
+      if (document.hidden) return;
       const actuales = itemsActuales.current;
-      if (!actuales || document.hidden) return;
+      // Si la primera carga falló, cada minuto se vuelve a intentar: la vista
+      // se repone sola cuando vuelve la conexión.
+      if (!actuales) {
+        if (!cargandoAhora.current) await cargar(0);
+        return;
+      }
       let consulta = db()
         .from("history")
         .select("*")
@@ -113,7 +121,7 @@ export default function ActivityView() {
       vigente = false;
       clearInterval(reloj);
     };
-  }, [demo, marcarActividadVista]);
+  }, [demo, marcarActividadVista, cargar]);
 
   const mapas = useMemo(
     () => ({
@@ -123,6 +131,21 @@ export default function ActivityView() {
     }),
     [trips, people, documentTypes],
   );
+
+  // Un viaje o una persona que otra persona acaba de crear llega antes a la
+  // actividad que a los datos (cada uno se pregunta cada minuto, por separado):
+  // sin esto la fila decía «Persona» y no tenía «Abrir» hasta un minuto. Cada
+  // id se pide una sola vez, para no recargar en bucle si algo no aparece.
+  const pedidos = useRef(new Set<string>());
+  const recargar = useRef(reload);
+  recargar.current = reload;
+  useEffect(() => {
+    if (demo || !items) return;
+    const faltan = idsDesconocidos(items, mapas).filter((id) => !pedidos.current.has(id));
+    if (!faltan.length) return;
+    for (const id of faltan) pedidos.current.add(id);
+    void recargar.current();
+  }, [demo, items, mapas]);
 
   if (demo) {
     return (
@@ -135,12 +158,15 @@ export default function ActivityView() {
   }
 
   if (items === null) {
-    return (
-      error ? (
+    return error ? (
+      <div className="grid justify-items-start gap-3">
         <p className="text-danger" role="alert">{error}</p>
-      ) : (
-        <EsqueletoDeLista etiqueta="Cargando actividad…" filas={4} lineas={2} />
-      )
+        <Button type="button" onClick={() => void cargar(0)} disabled={cargando}>
+          {cargando ? "Cargando…" : "Reintentar"}
+        </Button>
+      </div>
+    ) : (
+      <EsqueletoDeLista etiqueta="Cargando actividad…" filas={4} lineas={2} />
     );
   }
 

@@ -147,10 +147,26 @@ export function useDatos(e: Entrada) {
     if (email && !demo) void reload();
   }, [email, demo]);
 
+  // Cada minuto, solo con la pestaña a la vista: en segundo plano no hay quién
+  // mire y se ahorran consultas. Si se saltó alguna, se recarga una vez al
+  // volver a la pestaña.
   useEffect(() => {
     if (!email || demo) return;
-    const timer = setInterval(() => void reload(), 60_000);
-    return () => clearInterval(timer);
+    let pendiente = false;
+    const timer = setInterval(() => {
+      if (document.hidden) pendiente = true;
+      else void reload();
+    }, 60_000);
+    const alVolver = () => {
+      if (document.hidden || !pendiente) return;
+      pendiente = false;
+      void reload();
+    };
+    document.addEventListener("visibilitychange", alVolver);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", alVolver);
+    };
   }, [email, demo]);
 
   // Al cerrar sesión, o si se pierde el rol (se recalcula cada minuto junto con
