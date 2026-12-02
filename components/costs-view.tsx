@@ -1,9 +1,11 @@
 "use client";
 
-import { formatoCLP, registroDeCosto, cuentaParaCostos } from "../lib/costs";
+import { ciudadesDeRuta, formatoCLP, registroDeCosto, cuentaParaCostos } from "../lib/costs";
 import { useMemo } from "react";
-import { ChevronRight, Download, Route, Users, Wallet } from "lucide-react";
+import { ChevronRight, Download, Route, Users } from "lucide-react";
 import EmptyState from "@/components/ui/empty-state";
+import RutaDelViaje from "@/components/ui/ruta-del-viaje";
+import { TalonSinMonto } from "@/components/avion/vacios";
 import { csvDeCostos } from "@/lib/trips-csv";
 import { Button } from "@/components/ui/button";
 import { Label, Select } from "@/components/ui/field";
@@ -141,7 +143,7 @@ export default function CostsView() {
             <span className="grid min-w-0 gap-1"><strong>{personName(trip.person_id)}</strong><small>{formatDate(trip.date)} · {trip.origin} → {trip.destination} · {trip.status}</small></span>
             <ChevronRight className="shrink-0 text-muted" size={18} />
           </Button>
-        ) : <EmptyState bare icon={<Wallet />} title="Nada pendiente en esta categoría" description="No hay viajes de esta categoría con los filtros actuales." />}
+        ) : <EmptyState bare dibujo={<TalonSinMonto />} title="Nada pendiente en esta categoría" description="No hay viajes de esta categoría con los filtros actuales." />}
       </section>}
 
       <TableWrap className="mb-5" role="region" aria-label="Costos por mes" tabIndex={0}>
@@ -171,7 +173,7 @@ export default function CostsView() {
               ))
             ) : (
               <Tr>
-                <Td colSpan={4} className="p-0"><EmptyState bare icon={<Wallet />} title={hayFiltros ? "Sin viajes con estos filtros" : "Sin viajes todavía"} description={hayFiltros ? "Cambia el mes o el estado." : undefined} /></Td>
+                <Td colSpan={4} className="p-0"><EmptyState bare dibujo={<TalonSinMonto />} title={hayFiltros ? "Sin viajes con estos filtros" : "Sin viajes todavía"} description={hayFiltros ? "Cambia el mes o el estado." : undefined} /></Td>
               </Tr>
             )}
           </TBody>
@@ -198,7 +200,16 @@ export default function CostsView() {
             {porRuta.length ? (
               porRuta.map((grupo) => (
                 <Tr key={grupo.clave}>
-                  <Td data-label="Ruta">{grupo.clave}</Td>
+                  <Td data-label="Ruta">
+                    {(() => {
+                      const ciudades = ciudadesDeRuta(grupo.clave);
+                      return ciudades ? (
+                        <RutaDelViaje origen={ciudades.origen} destino={ciudades.destino} className="text-[length:inherit] text-inherit" />
+                      ) : (
+                        grupo.clave
+                      );
+                    })()}
+                  </Td>
                   <Td data-label="Viajes" className="font-semibold tabular-nums">{grupo.viajes}</Td>
                   <Td data-label="Total">
                     {grupo.conMonto ? formatoCLP(grupo.total) : "—"}

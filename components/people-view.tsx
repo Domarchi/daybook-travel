@@ -2,7 +2,8 @@
 
 import DocumentTypesPanel from "@/components/document-types-panel";
 import EmptyState from "@/components/ui/empty-state";
-import { ArrowUpRight, CalendarDays, ChevronRight, Ellipsis, FileSpreadsheet, KeyRound, Search, UserPlus, Users } from "lucide-react";
+import { ManifiestoEnBlanco } from "@/components/avion/vacios";
+import { ArrowUpRight, CalendarDays, ChevronRight, Ellipsis, FileSpreadsheet, KeyRound, Search, UserPlus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatDate } from "../lib/format";
 import { idsConNombreRepetido } from "../lib/personas-repetidas";
@@ -177,7 +178,7 @@ export default function PeopleView() {
         </div>
       ) : (
         <EmptyState
-          icon={<Users />}
+          dibujo={<ManifiestoEnBlanco />}
           title={
             people.length
               ? "No encontramos personas"

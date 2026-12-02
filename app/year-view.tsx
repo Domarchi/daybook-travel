@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -22,6 +23,7 @@ import { ShiftBadge } from "@/components/ui/shift-badge";
 import { cn } from "@/lib/utils";
 import YearDayDetail from "./year-day-detail";
 import { enObra } from "../lib/en-obra";
+import { entradaDelCalendario } from "../lib/carta-adentro";
 
 // El día del calendario, sin los estados. Se arma fuera del componente porque
 // se repite treinta veces por mes y no cambia nunca.
@@ -34,11 +36,20 @@ const DIA = [
   "max-[760px]:min-h-[58px] max-[760px]:rounded-sm max-[760px]:px-[5px] max-[760px]:py-[7px]",
 ].join(" ");
 
-// La raya de arriba que marca el día de hoy.
+// Hoy: el borde dorado y el rombo chico en la esquina, como el destino del
+// avión en ruta. El nombre accesible del día ya dice «hoy» y lleva
+// `aria-current="date"`; el rombo es la forma que no depende del color.
 const HOY = [
-  "after:absolute after:inset-x-0 after:top-0 after:h-0.5",
-  "after:bg-[var(--focus)] after:content-['']",
+  "border-[var(--db-brand)]",
+  "before:absolute before:top-[7px] before:right-[7px] before:h-2 before:w-1.5 before:bg-[var(--db-brand)]",
+  "before:[clip-path:polygon(50%_0,100%_50%,50%_100%,0_50%)] before:content-['']",
+  "max-[760px]:before:top-[5px] max-[760px]:before:right-[5px]",
 ].join(" ");
+
+// Al cambiar de mes (o de semana) con las flechas, los días entran desde el
+// lado de la flecha. Solo transform y opacidad, 220 ms, con la curva común.
+const MS_ENTRADA_DEL_CALENDARIO = 220;
+const CURVA_DE_ENTRADA = "cubic-bezier(0.16, 1, 0.3, 1)";
 
 type CalendarProps = {
   selected: string | null;
@@ -98,6 +109,9 @@ export default function YearView({
     return today.startsWith(month) ? today : `${month}-01`;
   });
   const [focusRequest, setFocusRequest] = useState<string | null>(null);
+  // Lo que mostraba la rejilla antes de apretar una flecha. Solo las flechas lo
+  // ponen: el selector de mes, «Hoy» y el teclado cambian de mes sin moverla.
+  const entradaPendiente = useRef<string | null>(null);
   // "Mes" muestra todo el mes; "Semana" una sola fila, que es lo que se mira a
   // diario y ocupa una fracción de la pantalla. La elección se recuerda en este
   // navegador, y si no se puede leer se parte en "Mes".
@@ -194,6 +208,40 @@ export default function YearView({
   const numberOfWeeks = Math.ceil((gap + length) / 7);
 
   const inicioDeSemana = addDays(ancla, -((new Date(ancla + "T12:00Z").getUTCDay() + 6) % 7));
+  const claveDeLaRejilla = vista === "Semana" ? inicioDeSemana : month;
+
+  // Después de una flecha, los días entran desde ese lado. Se animan las
+  // celdas y no la rejilla (los nombres de los días no cambian), y mientras
+  // tanto la rejilla recorta lo que asoma: si no, el contenedor con
+  // desplazamiento lateral mostraría su barra por un instante. Sin
+  // dependencias: corre en cada dibujo y solo hace algo si una flecha lo pidió.
+  const entradas = useRef<Animation[]>([]);
+  useLayoutEffect(() => {
+    const antes = entradaPendiente.current;
+    entradaPendiente.current = null;
+    const rejilla = calendarRef.current;
+    if (antes === null || !rejilla) return;
+    const desdeX = entradaDelCalendario(antes, claveDeLaRejilla);
+    if (!desdeX || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (const anterior of entradas.current) anterior.cancel();
+    rejilla.style.overflow = "clip";
+    const actuales = [...rejilla.querySelectorAll<HTMLElement>('[role="gridcell"]')].map((dia) =>
+      dia.animate(
+        [
+          { transform: `translateX(${desdeX}px)`, opacity: 0 },
+          { transform: "none", opacity: 1 },
+        ],
+        { duration: MS_ENTRADA_DEL_CALENDARIO, easing: CURVA_DE_ENTRADA },
+      ),
+    );
+    entradas.current = actuales;
+    const ultima = actuales.at(-1);
+    const soltar = () => {
+      if (entradas.current === actuales) rejilla.style.overflow = "";
+    };
+    ultima?.addEventListener("finish", soltar);
+    ultima?.addEventListener("cancel", soltar);
+  });
   const semana = Array.from({ length: 7 }, (_, dia) => addDays(inicioDeSemana, dia));
   const viajesDeLaSemana = semana.reduce((suma, dia) => suma + (byDay.get(dia)?.length ?? 0), 0);
   const rangoDeSemana = (() => {
@@ -400,11 +448,6 @@ export default function YearView({
           <strong className="text-body leading-none text-foreground max-[430px]:text-body tabular-nums">
             {Number(date.slice(8))}
           </strong>
-          {isToday ? (
-            <em className="rounded-pill bg-[color-mix(in_srgb,var(--focus)_15%,transparent)] px-[5px] py-[2px] text-overline leading-none font-extrabold text-[var(--focus)] uppercase not-italic max-[760px]:hidden">
-              Hoy
-            </em>
-          ) : null}
         </span>
         <span className="flex items-center justify-start gap-[5px]">
           {counts.total ? (
@@ -497,7 +540,11 @@ export default function YearView({
               variant="icon"
               className="border-0 bg-transparent"
               aria-label={vista === "Semana" ? "Semana anterior" : "Mes anterior"}
-              onClick={() => (vista === "Semana" ? moveWeek(-1) : moveMonth(-1))}
+              onClick={() => {
+                entradaPendiente.current = claveDeLaRejilla;
+                if (vista === "Semana") moveWeek(-1);
+                else moveMonth(-1);
+              }}
             >
               <ChevronLeft size={18} />
             </Button>
@@ -515,7 +562,11 @@ export default function YearView({
               variant="icon"
               className="border-0 bg-transparent"
               aria-label={vista === "Semana" ? "Semana siguiente" : "Mes siguiente"}
-              onClick={() => (vista === "Semana" ? moveWeek(1) : moveMonth(1))}
+              onClick={() => {
+                entradaPendiente.current = claveDeLaRejilla;
+                if (vista === "Semana") moveWeek(1);
+                else moveMonth(1);
+              }}
             >
               <ChevronRight size={18} />
             </Button>

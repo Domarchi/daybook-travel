@@ -102,3 +102,16 @@ export function agruparPorDia<T extends { created_at: string }>(items: T[], hoy:
   }
   return grupos;
 }
+
+/**
+ * Junta los cambios que llegaron con la vista abierta a los que ya se
+ * mostraban. Los que llegan van arriba (son los más recientes), sin repetir uno
+ * que ya estaba, y se devuelven aparte sus ids: solo esos entran animados.
+ */
+export function juntarLlegadas<T extends { id: number; created_at: string }>(actuales: T[], recientes: T[]) {
+  const vistos = new Set(actuales.map((item) => item.id));
+  const llegadas = recientes
+    .filter((item) => !vistos.has(item.id))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  return { items: [...llegadas, ...actuales], llegadas: llegadas.map((item) => item.id) };
+}

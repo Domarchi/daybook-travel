@@ -7,12 +7,18 @@
 // todos los días y no tiene sentido traerlos al entrar. Lo que cada entrada dice
 // sale de lib/actividad.ts y lib/historial.ts. Lo que otras personas cambiaron
 // desde tu última visita se marca «Nuevo» (lib/novedades.ts).
-import { useCallback, useEffect, useMemo, useState } from "react";
+//
+// Con la vista abierta, cada minuto (como la recarga de datos) pregunta si
+// llegó algo más nuevo que lo que muestra. Lo que llega entra arriba con la
+// hora volteándose, como las paletas de un tablero de salidas
+// (`.tablero-llega` en app/globals.css); lo que ya estaba al cargar no se mueve.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Clock } from "lucide-react";
 import EmptyState from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { EsqueletoDeLista } from "@/components/ui/esqueleto";
-import { ENTIDADES_DE_ACTIVIDAD, agruparPorDia, describir } from "../lib/actividad";
+import { ENTIDADES_DE_ACTIVIDAD, agruparPorDia, describir, juntarLlegadas } from "../lib/actividad";
 import { localDate } from "../lib/format";
 import { esNovedad, textoDeNovedades } from "../lib/novedades";
 import { db } from "../lib/supabase";
@@ -21,6 +27,8 @@ import { conCorreoDelAutor } from "../app/estado/use-acciones-viajes";
 import { useApp } from "../app/store";
 
 const POR_PAGINA = 50;
+/** Cada cuánto se pregunta por cambios nuevos con la vista abierta: lo mismo que la recarga de datos. */
+const CADA_CUANTO_MS = 60_000;
 
 const hora = (instante: string) =>
   new Intl.DateTimeFormat("es-CL", { hour: "2-digit", minute: "2-digit", timeZone: "America/Santiago" }).format(
@@ -67,6 +75,41 @@ export default function ActivityView() {
   useEffect(() => {
     if (!demo) void cargar(0);
   }, [demo, cargar]);
+
+  // Los ids de lo que llegó con la vista abierta: solo esas filas entran animadas.
+  const [llegadas, setLlegadas] = useState<ReadonlySet<number>>(() => new Set());
+  const itemsActuales = useRef(items);
+  itemsActuales.current = items;
+
+  useEffect(() => {
+    if (demo) return;
+    let vigente = true;
+    const revisar = async () => {
+      const actuales = itemsActuales.current;
+      if (!actuales || document.hidden) return;
+      let consulta = db()
+        .from("history")
+        .select("*")
+        .in("entity", [...ENTIDADES_DE_ACTIVIDAD])
+        .order("created_at", { ascending: false })
+        .limit(POR_PAGINA);
+      if (actuales[0]) consulta = consulta.gt("created_at", actuales[0].created_at);
+      const { data, error: fallo } = await consulta;
+      if (fallo || !data?.length || !vigente) return;
+      const recientes = await conCorreoDelAutor(data as HistoryItem[]);
+      if (!vigente) return;
+      const junto = juntarLlegadas(itemsActuales.current ?? [], recientes);
+      if (!junto.llegadas.length) return;
+      setItems((antes) => juntarLlegadas(antes ?? [], recientes).items);
+      setLlegadas((antes) => new Set([...antes, ...junto.llegadas]));
+      marcarActividadVista(junto.items[0].created_at);
+    };
+    const reloj = setInterval(() => void revisar().catch(() => {}), CADA_CUANTO_MS);
+    return () => {
+      vigente = false;
+      clearInterval(reloj);
+    };
+  }, [demo, marcarActividadVista]);
 
   const mapas = useMemo(
     () => ({
@@ -137,10 +180,16 @@ export default function ActivityView() {
               return (
                 <li
                   key={e.id}
-                  className="grid grid-cols-[52px_1fr_auto] items-start gap-3 border-b border-line px-4 py-3 last:border-b-0 max-[760px]:grid-cols-[44px_1fr]"
+                  className={cn(
+                    "grid grid-cols-[52px_1fr_auto] items-start gap-3 border-b border-line px-4 py-3 last:border-b-0 max-[760px]:grid-cols-[44px_1fr]",
+                    llegadas.has(item.id) && "tablero-llega",
+                  )}
                 >
-                  <span className="pt-[2px] text-caption text-muted tabular-nums">{hora(item.created_at)}</span>
-                  <div className="grid min-w-0 gap-1">
+                  {/* La hora como en un tablero de salidas: mono y en el dorado de texto. */}
+                  <span className="tablero-hora pt-[2px] font-mono text-caption font-semibold text-[var(--db-brand)] tabular-nums">
+                    <span className="inline-block">{hora(item.created_at)}</span>
+                  </span>
+                  <div className="tablero-texto grid min-w-0 gap-1">
                     <p className="text-meta text-foreground-soft">
                       {nueva && (
                         <span className="mr-1.5 inline-block rounded-full border border-info-line bg-info-soft px-1.5 align-[1px] text-overline font-bold text-info leading-[16px]">

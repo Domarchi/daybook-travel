@@ -3,14 +3,15 @@
 import { useRef, useState } from "react";
 
 import EmptyState from "@/components/ui/empty-state";
-import { ArrowDownLeft, ArrowUpRight, ClipboardList, Clock, Plane, RefreshCw, Search, SlidersHorizontal, TriangleAlert, X } from "lucide-react";
+import { DibujoAvionEnLosa } from "@/components/avion/vacios";
+import { ArrowDownLeft, ArrowUpRight, ClipboardList, Clock, RefreshCw, Search, SlidersHorizontal, TriangleAlert, X } from "lucide-react";
 import { formatDate, localDate } from "../lib/format";
 import { TRIP_STATUSES as statuses } from "../lib/types";
 import { diasParaVolar } from "../lib/purchase";
 import { ESPERA_LARGA, diasEsperando, textoDeEspera } from "../lib/solicitudes";
 import { textoDeRevision } from "../lib/revision";
 import { esReservable } from "../lib/reserva";
-import { rutaConCodigos } from "../lib/avion-en-ruta";
+import RutaDelViaje from "@/components/ui/ruta-del-viaje";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Input, Label, Select } from "@/components/ui/field";
 import { StatusPill } from "@/components/ui/status-pill";
@@ -551,7 +552,7 @@ export default function TripsView() {
         </TableWrap>
       ) : (
         <EmptyState
-          icon={<Plane />}
+          dibujo={<DibujoAvionEnLosa />}
           title={
             hasTripFilters
               ? "No hay viajes con estos filtros"
@@ -581,29 +582,5 @@ export default function TripsView() {
         />
       )}
     </section>
-  );
-}
-
-// La ruta de la fila en códigos de aeropuerto y en mono («SCL → CPO»), como en
-// el arco de Mis vuelos. El lector de pantalla oye las ciudades, y el puntero
-// las muestra al pasar. Si falta un código, el texto de siempre.
-function RutaDelViaje({ origen, destino }: { origen: string; destino: string }) {
-  const ruta = rutaConCodigos(origen, destino);
-  if (!ruta) {
-    return (
-      <small className="block text-muted">
-        {origen} → {destino}
-      </small>
-    );
-  }
-  return (
-    <small className="block text-muted" title={`${origen} → ${destino}`} data-ruta-codigos>
-      <span aria-hidden="true" className="font-mono tracking-[0.04em]">
-        {ruta.origen} → {ruta.destino}
-      </span>
-      <span className="sr-only">
-        {origen} → {destino}
-      </span>
-    </small>
   );
 }

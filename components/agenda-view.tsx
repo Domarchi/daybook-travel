@@ -2,8 +2,10 @@
 
 import { CalendarDays, ChevronRight, Tent } from "lucide-react";
 import { formatDate } from "../lib/format";
+import { rutaDelProximoMovimiento } from "../lib/avion-en-ruta";
 import { textoDeEspera } from "../lib/solicitudes";
 import type { Trip } from "../lib/types";
+import ArcoDelProximo from "@/components/avion/arco-del-proximo";
 import { Button } from "@/components/ui/button";
 import { OverviewCard } from "@/components/ui/overview-card";
 import { Select } from "@/components/ui/field";
@@ -70,6 +72,8 @@ export default function AgendaView({
   // volo hace poco sin comprarse. Lo que paso hace semanas no entra: ya no se
   // compra, se cierra (ver "sin cerrar" en lib/purchase.ts).
   const porComprar = purchaseSummary.urgentes + purchaseSummary.vencidos;
+  // El arco de la primera tarjeta: solo con un viaje que viene y sus dos códigos.
+  const rutaDelProximo = rutaDelProximoMovimiento(nextTrip);
   const opciones = VENTANAS_SUGERIDAS.includes(purchaseWindow)
     ? VENTANAS_SUGERIDAS
     : [...VENTANAS_SUGERIDAS, purchaseWindow].sort((a, b) => a - b);
@@ -94,6 +98,7 @@ export default function AgendaView({
                 {personName(nextTrip.person_id)} ·{" "}
                 {nextTrip.requested_time?.slice(0, 5) || "hora por confirmar"}
               </small>
+              {rutaDelProximo && <ArcoDelProximo ruta={rutaDelProximo} />}
             </>
           ) : (
             <>

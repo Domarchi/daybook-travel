@@ -10,6 +10,7 @@ import {
   puntoPorLargo,
   rutaConCodigos,
   rutaDelAviso,
+  rutaDelProximoMovimiento,
   trazoDelArco,
   type Arco,
 } from "./avion-en-ruta.ts";
@@ -145,4 +146,19 @@ test("puntoPorLargo avanza parejo en un arco que no es simétrico", () => {
     return Math.hypot(b.x - a.x, b.y - a.y);
   });
   assert.ok(Math.abs(porParametro[0] - porParametro[1]) > 5);
+});
+
+test("rutaDelProximoMovimiento da los códigos del viaje que viene", () => {
+  const viaje = { origin: "Copiapó", destination: "Santiago", status: "Emitido" };
+  assert.deepEqual(rutaDelProximoMovimiento(viaje), { origen: "CPO", destino: "SCL" });
+  assert.deepEqual(rutaDelProximoMovimiento({ ...viaje, status: "Planificado" }), { origen: "CPO", destino: "SCL" });
+});
+
+test("rutaDelProximoMovimiento: sin viaje, sin códigos o con uno que ya no vuela, no hay arco", () => {
+  assert.equal(rutaDelProximoMovimiento(undefined), null);
+  assert.equal(rutaDelProximoMovimiento(null), null);
+  assert.equal(rutaDelProximoMovimiento({ origin: "Copiapó", destination: "Vallenar", status: "Emitido" }), null);
+  for (const status of ["Anulado", "Completado", "No presentado"]) {
+    assert.equal(rutaDelProximoMovimiento({ origin: "Copiapó", destination: "Santiago", status }), null, status);
+  }
 });
