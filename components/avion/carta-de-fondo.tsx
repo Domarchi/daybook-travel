@@ -13,25 +13,41 @@
 // en app/globals.css.
 //
 // Las coordenadas son las de la carta de la entrada (1440 × 900, ver
-// lib/carta-de-vuelo.ts) y el dibujo recorta por los bordes (slice), así que
-// trazos y letras mantienen su tamaño. La carta va pegada arriba a la derecha y
-// la rosa abajo a la derecha, con la misma escala: es la técnica de
-// components/avion/mapa-de-rutas.tsx.
+// lib/carta-de-vuelo.ts), subida 280 px (`VISTA_DEL_FONDO`): Copiapó queda en
+// la franja del título, a la derecha del rumbo, y las rutas bajan hasta ahí
+// desde la cabecera sin cruzar títulos ni textos. El dibujo recorta por los
+// bordes (slice), así que trazos y letras mantienen su tamaño. La carta va
+// pegada arriba a la derecha y la rosa abajo a la derecha, con la misma
+// escala: es la técnica de components/avion/mapa-de-rutas.tsx.
 
 import { trazoDelArco } from "@/lib/avion-en-ruta";
-import { aeropuertosDelFondo, paralelosDelFondo, rutasDelFondo } from "@/lib/carta-de-fondo";
+import {
+  aeropuertosDelFondo,
+  FONDO_DE_LA_VISTA,
+  paralelosDelFondo,
+  rutasDelFondo,
+  SUBIDA_DE_LA_CARTA,
+  VISTA_DEL_FONDO,
+} from "@/lib/carta-de-fondo";
 import { ALTO_DE_LA_CARTA, ANCHO_DE_LA_CARTA, meridianos } from "@/lib/carta-de-vuelo";
 import { Rombo } from "./avion";
 import RosaDeLosVientos, { CENTRO_DE_LA_ROSA } from "./rosa-de-los-vientos";
 
-const VISTA = `0 0 ${ANCHO_DE_LA_CARTA} ${ALTO_DE_LA_CARTA}`;
+/** La rosa va en la carta de la entrada sin subir, pegada abajo a la derecha. */
+const VISTA_DE_LA_ROSA = `0 0 ${ANCHO_DE_LA_CARTA} ${ALTO_DE_LA_CARTA}`;
 const MERIDIANOS = meridianos();
 const PARALELOS = paralelosDelFondo();
 const RUTAS = rutasDelFondo();
 const AEROPUERTOS = aeropuertosDelFondo(RUTAS);
 
-/** Los rótulos de latitud, a 40 px del borde derecho y sobre su paralelo, como en la entrada. */
-const X_DE_LOS_ROTULOS = ANCHO_DE_LA_CARTA - 40;
+/**
+ * Los rótulos de latitud van de canto (girados, leyendo hacia arriba) y suben
+ * desde su paralelo, cerca del borde derecho: así caben en el margen de la
+ * derecha (32 px más la barra de desplazamiento) y no quedan a medio tapar por
+ * una tarjeta ni encima de un texto. En el teléfono, donde el margen es de
+ * 16 px, se corren hacia el borde (`.carta-fondo-rotulos`).
+ */
+const X_DE_LOS_ROTULOS = ANCHO_DE_LA_CARTA - 17;
 
 /**
  * La rosa, a un 60 % de su tamaño, con el centro a 110 px del borde derecho y
@@ -46,9 +62,9 @@ const soloAncho = (omitir: boolean) => (omitir ? { "data-solo-ancho": "" } : {})
 export default function CartaDeFondo() {
   return (
     <svg className="carta-de-fondo" aria-hidden="true" focusable="false" data-carta-de-fondo>
-      <svg viewBox={VISTA} preserveAspectRatio="xMaxYMin slice" width="100%" height="100%">
+      <svg viewBox={VISTA_DEL_FONDO} preserveAspectRatio="xMaxYMin slice" width="100%" height="100%">
         {MERIDIANOS.map((x) => (
-          <line key={x} className="carta-fondo-linea" x1={x} x2={x} y1={0} y2={ALTO_DE_LA_CARTA} />
+          <line key={x} className="carta-fondo-linea" x1={x} x2={x} y1={SUBIDA_DE_LA_CARTA} y2={FONDO_DE_LA_VISTA} />
         ))}
         {PARALELOS.map(({ grados, y, soloAncho: omitir }) => (
           <line
@@ -61,32 +77,35 @@ export default function CartaDeFondo() {
             {...soloAncho(omitir)}
           />
         ))}
-        {PARALELOS.map(({ grados, y, rotulo }) =>
-          rotulo ? (
-            <text key={grados} className="carta-fondo-rotulo" x={X_DE_LOS_ROTULOS} y={y - 6} textAnchor="end">
-              {rotulo}
-            </text>
-          ) : null,
-        )}
-        <g className="carta-fondo-rutas">
-        {RUTAS.map(({ vuelo, arco, soloAncho: omitir }) => (
-          <path
-            key={`${vuelo.origen}-${vuelo.destino}`}
-            className="carta-fondo-ruta"
-            d={trazoDelArco(arco)}
-            {...soloAncho(omitir)}
-          />
-        ))}
-        {AEROPUERTOS.map(({ codigo, x, y, esLaObra, soloAncho: omitir }) =>
-          esLaObra ? (
-            <Rombo key={codigo} x={x} y={y} alto={7} className="carta-fondo-obra" {...soloAncho(omitir)} />
-          ) : (
-            <circle key={codigo} className="carta-fondo-aeropuerto" cx={x} cy={y} r={3} {...soloAncho(omitir)} />
-          ),
-        )}
+        <g className="carta-fondo-rotulos">
+          {PARALELOS.map(({ grados, y, rotulo }) =>
+            rotulo ? (
+              <text
+                key={grados}
+                className="carta-fondo-rotulo"
+                transform={`translate(${X_DE_LOS_ROTULOS} ${y - 6}) rotate(-90)`}
+                dominantBaseline="central"
+              >
+                {rotulo}
+              </text>
+            ) : null,
+          )}
+        </g>
+        {/* Las rutas solo en pantallas anchas: en el teléfono cruzaban el título. */}
+        <g className="carta-fondo-rutas" data-solo-ancho="">
+          {RUTAS.map(({ vuelo, arco }) => (
+            <path key={`${vuelo.origen}-${vuelo.destino}`} className="carta-fondo-ruta" d={trazoDelArco(arco)} />
+          ))}
+          {AEROPUERTOS.map(({ codigo, x, y, esLaObra }) =>
+            esLaObra ? (
+              <Rombo key={codigo} x={x} y={y} alto={7} className="carta-fondo-obra" />
+            ) : (
+              <circle key={codigo} className="carta-fondo-aeropuerto" cx={x} cy={y} r={3} />
+            ),
+          )}
         </g>
       </svg>
-      <svg viewBox={VISTA} preserveAspectRatio="xMaxYMax slice" width="100%" height="100%" data-solo-ancho="">
+      <svg viewBox={VISTA_DE_LA_ROSA} preserveAspectRatio="xMaxYMax slice" width="100%" height="100%" data-solo-ancho="">
         <RosaDeLosVientos enElFondo transform={ROSA} />
       </svg>
     </svg>

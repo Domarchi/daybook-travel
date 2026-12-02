@@ -726,15 +726,15 @@ small {
    del ancho del área de trabajo (sin el riel) y por debajo del contenido
    (`.shell > .app-content` tiene z-index 1). No recibe toques ni se imprime.
 
-   Todo sale de los tokens con color-mix: la rejilla apenas se distingue del
+   Todo sale de los tokens con color-mix: la rejilla se distingue apenas del
    lienzo, los rótulos y las rutas un poco más, y el brillo dorado de la marca
-   arriba a la derecha. En oscuro los porcentajes suben porque sobre negro el
-   mismo porcentaje se ve menos. La máscara la deja entera arriba a la derecha y
-   la apaga hacia abajo a la izquierda, donde están las tablas y los
-   formularios; de la máscara solo cuenta la opacidad, así que el color opaco
-   es cualquiera (el lienzo). */
+   arriba a la derecha. Cada tema tiene sus porcentajes, mirados en pantalla:
+   en claro con 7 % la rejilla no se veía y el lienzo seguía plano. La máscara
+   la deja entera arriba a la derecha y la apaga hacia abajo a la izquierda,
+   donde están las tablas y los formularios; de la máscara solo cuenta la
+   opacidad, así que el color opaco es cualquiera (el lienzo). */
 .carta-de-fondo {
-  --carta-fondo-linea: color-mix(in srgb, var(--db-text) 10%, transparent);
+  --carta-fondo-linea: color-mix(in srgb, var(--db-text) 12%, transparent);
   --carta-fondo-rotulo: color-mix(in srgb, var(--db-text) 22%, transparent);
   --carta-fondo-ruta: color-mix(in srgb, var(--db-text) 26%, transparent);
   --carta-fondo-dorado: color-mix(in srgb, var(--db-brand) 45%, transparent);
@@ -751,11 +751,11 @@ small {
 }
 
 :root[data-theme="light"] .carta-de-fondo {
-  --carta-fondo-linea: color-mix(in srgb, var(--db-text) 7%, transparent);
-  --carta-fondo-rotulo: color-mix(in srgb, var(--db-text) 18%, transparent);
-  --carta-fondo-ruta: color-mix(in srgb, var(--db-text) 20%, transparent);
-  --carta-fondo-dorado: color-mix(in srgb, var(--db-brand) 35%, transparent);
-  --carta-fondo-brillo: color-mix(in srgb, var(--db-brand) 6%, transparent);
+  --carta-fondo-linea: color-mix(in srgb, var(--db-text) 11%, transparent);
+  --carta-fondo-rotulo: color-mix(in srgb, var(--db-text) 24%, transparent);
+  --carta-fondo-ruta: color-mix(in srgb, var(--db-text) 26%, transparent);
+  --carta-fondo-dorado: color-mix(in srgb, var(--db-brand) 40%, transparent);
+  --carta-fondo-brillo: color-mix(in srgb, var(--db-brand) 10%, transparent);
 }
 
 /* Los mismos cortes que el margen de `.app-content` (components/workspace.tsx). */
@@ -765,23 +765,23 @@ small {
   }
 }
 
-/* En el teléfono no hay riel al lado y el contenido ocupa todo el ancho: menos
-   líneas, una sola ruta y más chica (al 70 %, desde la esquina de arriba a la
-   derecha, para que no quede pegada al borde izquierdo), sin rosa (esa esquina
-   es de Bita) y la carta se apaga antes, hacia abajo. */
+/* En el teléfono no hay riel al lado y el contenido ocupa todo el ancho: solo
+   la rejilla con los paralelos que llevan rótulo y el brillo. Sin rutas (cruzaban
+   el título) ni rosa (esa esquina es de Bita), y la carta se apaga antes, hacia
+   abajo. */
 @media (width < 820px) {
   .carta-de-fondo {
     width: 100%;
     mask-image: linear-gradient(to bottom, var(--db-bg), transparent 60%);
   }
 
-  .carta-fondo-rutas {
-    transform-origin: 1440px 0;
-    transform: scale(0.7);
-  }
-
   .carta-de-fondo [data-solo-ancho] {
     display: none;
+  }
+
+  /* Los rótulos de canto, dentro del margen de 16 px. */
+  .carta-fondo-rotulos {
+    transform: translateX(9px);
   }
 }
 

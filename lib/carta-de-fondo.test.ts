@@ -5,8 +5,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { aeropuertosDelFondo, paralelosDelFondo, rotuloDeLatitud, rutasDelFondo } from "./carta-de-fondo.ts";
-import { AEROPUERTOS_DE_LA_CARTA, arcoDelVuelo, paralelos } from "./carta-de-vuelo.ts";
+import {
+  aeropuertosDelFondo,
+  FONDO_DE_LA_VISTA,
+  paralelosDelFondo,
+  rotuloDeLatitud,
+  rutasDelFondo,
+  SUBIDA_DE_LA_CARTA,
+  VISTA_DEL_FONDO,
+} from "./carta-de-fondo.ts";
+import { puntoDelArco } from "./avion-en-ruta.ts";
+import { AEROPUERTOS_DE_LA_CARTA, arcoDelVuelo, paralelos, yDeLatitud } from "./carta-de-vuelo.ts";
 
 const leer = (ruta: string) => readFile(new URL(`../${ruta}`, import.meta.url), "utf8");
 
@@ -14,20 +23,20 @@ test("rotuloDeLatitud: como en la carta de la entrada", () => {
   assert.equal(rotuloDeLatitud(26), "26° S");
 });
 
-test("paralelos del fondo: los de la carta, con rótulo cada 4° y el resto solo en pantallas anchas", () => {
+test("paralelos del fondo: los de la carta hasta 38° S, con rótulo cada 4° y el resto solo en pantallas anchas", () => {
   const lista = paralelosDelFondo();
   assert.deepEqual(
     lista.map(({ grados, y }) => ({ grados, y })),
-    paralelos(),
+    paralelos(24, 38),
     "la misma rejilla que la entrada",
   );
   assert.deepEqual(
     lista.filter(({ rotulo }) => rotulo).map(({ rotulo }) => rotulo),
-    ["24° S", "28° S", "32° S"],
+    ["24° S", "28° S", "32° S", "36° S"],
   );
   assert.deepEqual(
     lista.filter(({ soloAncho }) => soloAncho).map(({ grados }) => grados),
-    [26, 30, 34],
+    [26, 30, 34, 38],
   );
   assert.ok(
     lista.every(({ rotulo, soloAncho }) => (rotulo === null) === soloAncho),
@@ -35,22 +44,40 @@ test("paralelos del fondo: los de la carta, con rótulo cada 4° y el resto solo
   );
 });
 
-test("rutas del fondo: los arcos de la carta, la primera también en el teléfono", () => {
+test("la carta subida: la vista empieza 280 px más abajo y la rejilla la cubre hasta el final", () => {
+  assert.equal(VISTA_DEL_FONDO, `0 ${SUBIDA_DE_LA_CARTA} 1440 900`);
+  assert.equal(FONDO_DE_LA_VISTA, SUBIDA_DE_LA_CARTA + 900);
+  const ys = paralelosDelFondo().map(({ y }) => y);
+  assert.ok(ys.some((y) => y > SUBIDA_DE_LA_CARTA && y < SUBIDA_DE_LA_CARTA + 150), "hay un paralelo arriba");
+  assert.ok(Math.max(...ys) > FONDO_DE_LA_VISTA - 200, "y otro cerca del borde de abajo");
+  assert.equal(yDeLatitud(38), Math.max(...ys));
+});
+
+test("rutas del fondo: los arcos de la carta, las dos desde Copiapó", () => {
   const rutas = rutasDelFondo();
-  assert.equal(rutas.length, 2);
   for (const { vuelo, arco } of rutas) assert.deepEqual(arco, arcoDelVuelo(vuelo), "sin una segunda copia de la geometría");
   assert.deepEqual(
-    rutas.map(({ vuelo, soloAncho }) => [`${vuelo.origen}-${vuelo.destino}`, soloAncho]),
-    [
-      ["CPO-CJC", false],
-      ["CPO-ANF", true],
-    ],
+    rutas.map(({ vuelo }) => `${vuelo.origen}-${vuelo.destino}`),
+    ["CPO-CJC", "CPO-ANF"],
   );
-  assert.ok(rutas.every(({ vuelo }) => vuelo.origen === "CPO"), "todas salen de la obra");
 });
 
 test("rutas del fondo: un vuelo que no está en la carta no se dibuja", () => {
   assert.deepEqual(rutasDelFondo([{ origen: "CPO", destino: "PMC" }]), []);
+});
+
+test("con la carta subida, Copiapó queda en la franja del título y las rutas salen por arriba", () => {
+  // La vista empieza en SUBIDA_DE_LA_CARTA: lo que queda bajo esa y está
+  // bajo la cabecera o fuera de la ventana.
+  const cpo = AEROPUERTOS_DE_LA_CARTA.CPO.y - SUBIDA_DE_LA_CARTA;
+  assert.ok(cpo > 100 && cpo < 200, `Copiapó a ${cpo} px del borde de arriba de la carta`);
+  for (const { vuelo, arco } of rutasDelFondo()) {
+    assert.ok(AEROPUERTOS_DE_LA_CARTA[vuelo.destino].y < SUBIDA_DE_LA_CARTA, `${vuelo.destino} queda arriba, fuera de la vista`);
+    for (let t = 0; t <= 1; t += 0.05) {
+      const { y } = puntoDelArco(arco, t);
+      assert.ok(y <= AEROPUERTOS_DE_LA_CARTA.CPO.y + 0.5, `${vuelo.destino}: el arco no baja de Copiapó (t ${t.toFixed(2)})`);
+    }
+  }
 });
 
 test("aeropuertos del fondo: los extremos de las rutas, sin repetir, con el rombo en Copiapó", () => {
@@ -66,16 +93,12 @@ test("aeropuertos del fondo: los extremos de las rutas, sin repetir, con el romb
   );
 });
 
-test("aeropuertos del fondo: se omiten en el teléfono solo si todas sus rutas se omiten", () => {
-  const solo = Object.fromEntries(aeropuertosDelFondo().map(({ codigo, soloAncho }) => [codigo, soloAncho]));
-  assert.deepEqual(solo, { CPO: false, CJC: false, ANF: true });
-  // Copiapó está en una ruta omitida y en otra que no: se dibuja.
-  const alReves = rutasDelFondo([
-    { origen: "CPO", destino: "ANF" },
-    { origen: "CPO", destino: "CJC" },
-  ]);
-  const deNuevo = Object.fromEntries(aeropuertosDelFondo(alReves).map(({ codigo, soloAncho }) => [codigo, soloAncho]));
-  assert.deepEqual(deNuevo, { CPO: false, ANF: false, CJC: true });
+test("en el teléfono no hay rutas ni rosa: su grupo y su capa llevan data-solo-ancho", async () => {
+  const capa = await leer("components/avion/carta-de-fondo.tsx");
+  assert.match(capa, /<g className="carta-fondo-rutas" data-solo-ancho="">/);
+  assert.match(capa, /preserveAspectRatio="xMaxYMax slice" width="100%" height="100%" data-solo-ancho="">\s*<RosaDeLosVientos enElFondo/);
+  const css = await cssDelFondo();
+  assert.match(css, /@media \(width < 820px\) \{[\s\S]*?\.carta-de-fondo \[data-solo-ancho\] \{\s*display: none;/);
 });
 
 /** El bloque de app/globals.css de la carta de fondo, desde su comentario hasta el siguiente dibujo. */
