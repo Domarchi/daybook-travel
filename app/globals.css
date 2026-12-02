@@ -569,6 +569,40 @@ small {
   }
 }
 
+/* Actividad como un tablero de salidas (components/activity-view.tsx): un
+   cambio que llega con la vista abierta entra con la hora volteándose, como
+   una paleta, y el texto llega justo después. Los que ya estaban al cargar no
+   llevan la clase. Con «reducir movimiento» no hay nada de esto: entran ya
+   puestos. */
+.tablero-hora {
+  perspective: 300px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tablero-llega .tablero-hora > span {
+    transform-origin: 50% 0;
+    animation: tablero-voltea 260ms var(--ease-out) both;
+  }
+
+  .tablero-llega .tablero-texto {
+    animation: tablero-entra 200ms var(--ease-out) 80ms both;
+  }
+}
+
+@keyframes tablero-voltea {
+  from {
+    transform: rotateX(-90deg);
+    opacity: 0;
+  }
+}
+
+@keyframes tablero-entra {
+  from {
+    transform: translateY(4px);
+    opacity: 0;
+  }
+}
+
 /* La carta de vuelo del fondo de la entrada (components/avion/mapa-de-rutas.tsx
    y, bajo 1100 px, components/avion/arco-de-la-entrada.tsx). Todo tenue: es un
    fondo y la tarjeta manda. */
@@ -765,6 +799,14 @@ small {
   /* El diálogo sí entra con un `transform` propio, escrito a mano más arriba. */
   .dialog {
     transform: none !important;
+  }
+
+  /* La raya del riel y el fondo de los segmentados (@daybook/design 0.11)
+     saltan a su lugar: la regla de arriba les dejaría deslizarse en 140 ms.
+     Conservan el fundido, como todo lo demás. */
+  .db-rail-marker,
+  .db-seg-thumb {
+    transition-property: opacity !important;
   }
 
   /* El avión de la carga no cruza: queda quieto a mitad de la línea. La regla

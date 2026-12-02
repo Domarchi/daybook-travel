@@ -63,6 +63,18 @@ export function rutaConCodigos(origen: string, destino: string): RutaConCodigos 
   return desde && hasta ? { origen: desde, destino: hasta } : null;
 }
 
+/**
+ * La ruta que dibuja la tarjeta «Próximo movimiento» de la Agenda: los dos
+ * códigos del viaje que viene. Sin viaje, con uno que ya no vuela (anulado,
+ * completado, no presentado) o sin los dos códigos, no hay arco.
+ */
+export function rutaDelProximoMovimiento(
+  viaje: { origin: string; destination: string; status: string } | null | undefined,
+): RutaConCodigos | null {
+  if (!viaje || ["Anulado", "Completado", "No presentado"].includes(viaje.status)) return null;
+  return rutaConCodigos(viaje.origin, viaje.destination);
+}
+
 /** Lo que dibuja el aviso de «Viaje guardado»: códigos, ciudades y la hora si la hay. */
 export type RutaDelAviso = {
   codigoOrigen: string;

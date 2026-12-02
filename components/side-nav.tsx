@@ -19,6 +19,7 @@ import { etiquetaDeTema, siguientePreferenciaDeTema, type PreferenciaDeTema } fr
 import BrandLogo from "@/components/ui/brand-logo";
 import { CONSULTA_TELEFONO, useMedia } from "@/components/ui/use-media";
 import { cn } from "@/lib/utils";
+import { useRayaDelRiel } from "@/components/ui/use-movimiento";
 import { useApp } from "../app/store";
 import { inicialDeLaCuenta, nombreDeLaCuenta, rolEnElRiel } from "../lib/cuenta";
 import { cifraDeNovedades, textoDeNovedades } from "../lib/novedades";
@@ -61,6 +62,9 @@ export default function SideNav() {
 
   const telefono = useMedia(CONSULTA_TELEFONO);
   const primerDestino = useRef<HTMLButtonElement>(null);
+  // La raya dorada de la fila marcada se desliza a la nueva (@daybook/design 0.11).
+  // Es la misma en el riel y en el cajón del teléfono: son el mismo elemento.
+  const raya = useRayaDelRiel(view);
 
   // El cajón del teléfono: al abrirse el foco entra al primer destino; Escape lo
   // cierra y devuelve el foco al botón del menú. Mientras está abierto, la página
@@ -164,6 +168,7 @@ export default function SideNav() {
       {/* La lista ocupa el alto libre y se desplaza ella; el pie queda siempre a
           la vista. La sombra de arriba o abajo avisa que hay más filas. */}
       <div className="db-rail-scroll">
+        <span ref={raya} className="db-rail-marker" aria-hidden="true" />
         <nav className="db-rail-nav" aria-label="Navegación principal">
           <p className="db-rail-section">Operación</p>
           {OPERACION.map((destino, indice) => fila(destino, indice === 0))}

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { agruparPorDia, describir, diaDe, nombreDelDia } from "./actividad.ts";
+import { agruparPorDia, describir, diaDe, juntarLlegadas, nombreDelDia } from "./actividad.ts";
 import type { HistoryItem } from "./types.ts";
 
 const mapas = {
@@ -75,4 +75,26 @@ test("los días se titulan Hoy, Ayer o con su fecha, y se agrupan en orden", () 
     "2026-11-12",
   );
   assert.deepEqual(grupos.map((g) => [g.nombre, g.items.length]), [["Hoy", 2], ["Ayer", 1]]);
+});
+
+test("juntarLlegadas pone arriba lo que llegó, sin repetir, y dice cuáles son nuevas", () => {
+  const actuales = [
+    { id: 5, created_at: "2026-12-02T12:00:00Z" },
+    { id: 4, created_at: "2026-12-02T11:00:00Z" },
+  ];
+  const recientes = [
+    { id: 6, created_at: "2026-12-02T12:30:00Z" },
+    { id: 7, created_at: "2026-12-02T12:45:00Z" },
+    { id: 5, created_at: "2026-12-02T12:00:00Z" },
+  ];
+  const junto = juntarLlegadas(actuales, recientes);
+  assert.deepEqual(junto.items.map((item) => item.id), [7, 6, 5, 4]);
+  assert.deepEqual(junto.llegadas, [7, 6]);
+});
+
+test("juntarLlegadas sin nada nuevo deja la lista como estaba", () => {
+  const actuales = [{ id: 1, created_at: "2026-12-02T12:00:00Z" }];
+  const junto = juntarLlegadas(actuales, [{ id: 1, created_at: "2026-12-02T12:00:00Z" }]);
+  assert.deepEqual(junto.items, actuales);
+  assert.deepEqual(junto.llegadas, []);
 });

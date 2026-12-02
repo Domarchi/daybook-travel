@@ -4,7 +4,7 @@
 // El texto de las funciones es el mismo que tenían dentro de `store.tsx`; solo
 // cambió dónde viven. Lo que usan de los otros hooks lo reciben en `e`.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DocumentoDePersona, TipoDeDocumento } from "../../lib/accreditation";
 import { VENTANA_POR_OMISION } from "../../lib/purchase";
 import { db } from "../../lib/supabase";
@@ -12,6 +12,7 @@ import { AccessStatus, Person, Trip } from "../../lib/types";
 import type { Avisos } from "./use-avisos";
 import type { Sesion } from "./use-sesion";
 import { avisoDeError } from "@/lib/avisos";
+import { MS_DE_LA_CASCADA } from "@/components/ui/cascada";
 
 type Entrada = Avisos & Sesion;
 
@@ -30,6 +31,18 @@ export function useDatos(e: Entrada) {
   const [documents, setDocuments] = useState<DocumentoDePersona[]>([]);
 
   const [loading, setLoading] = useState(false);
+
+  // La primera carga: las filas de Viajes y Personas que reemplazan al
+  // esqueleto entran en cascada (`.db-row-in` de @daybook/design 0.11). Dura lo
+  // que la cascada más larga (ocho filas: 7 × 30 + 180 ms) y un margen; una
+  // recarga, un filtro o cambiar de vista no la vuelven a encender.
+  const [filasEnCascada, setFilasEnCascada] = useState(false);
+  const primeraCargaHecha = useRef(false);
+  useEffect(() => {
+    if (!filasEnCascada) return;
+    const reloj = setTimeout(() => setFilasEnCascada(false), MS_DE_LA_CASCADA);
+    return () => clearTimeout(reloj);
+  }, [filasEnCascada]);
 
   // Dias de anticipacion con que se compran los pasajes. Es una politica de la
   // obra: vive en la base, no en el navegador. Mientras carga vale la de siempre.
@@ -113,6 +126,10 @@ export function useDatos(e: Entrada) {
       setDocumentTypes(documentos?.tipos ?? []);
       setDocuments((documentos?.filas ?? []) as unknown as DocumentoDePersona[]);
       setIsAdmin(!admin.error && admin.data === true);
+      if (!primeraCargaHecha.current) {
+        primeraCargaHecha.current = true;
+        setFilasEnCascada(true);
+      }
       setAccessStatus("allowed");
     } catch {
       setAccessStatus((current) => (current === "allowed" ? current : "error"));
@@ -161,6 +178,7 @@ export function useDatos(e: Entrada) {
     setPurchaseWindow,
     allRows,
     reload,
+    filasEnCascada,
   };
 }
 

@@ -36,6 +36,17 @@ export function registroDeCosto(trip: ViajeConCosto): RegistroCosto {
 export const rutaDe = (trip: Pick<Trip, "origin" | "destination">) =>
   `${trip.origin} → ${trip.destination}`;
 
+/**
+ * Al revés de `rutaDe`: «Santiago → Copiapó» vuelve a ser origen y destino,
+ * para que la tabla de Costos muestre la ruta en códigos como Viajes. Una clave
+ * que no se puede partir devuelve null y se muestra tal cual.
+ */
+export function ciudadesDeRuta(clave: string): { origen: string; destino: string } | null {
+  const partes = clave.split(" → ");
+  if (partes.length !== 2 || !partes[0].trim() || !partes[1].trim()) return null;
+  return { origen: partes[0], destino: partes[1] };
+}
+
 /** El mes al que pertenece una fecha, como AAAA-MM. */
 export const mesDe = (fecha: string) => fecha.slice(0, 7);
 

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   avisoDePrecio,
+  ciudadesDeRuta,
   cobertura,
   desviacion,
   formatoCLP,
@@ -235,4 +236,13 @@ test("con código de reserva y sin monto, se pide el monto; no se exige", () => 
   assert.equal(pideMonto("YQJKYM", " "), true);
   assert.equal(pideMonto("YQJKYM", "85990"), false);
   assert.equal(pideMonto("", ""), false);
+});
+
+test("ciudadesDeRuta deshace la clave de rutaDe", () => {
+  assert.deepEqual(ciudadesDeRuta(rutaDe({ origin: "Santiago", destination: "Copiapó" })), {
+    origen: "Santiago",
+    destino: "Copiapó",
+  });
+  assert.equal(ciudadesDeRuta("Santiago"), null);
+  assert.equal(ciudadesDeRuta(" → Copiapó"), null);
 });
