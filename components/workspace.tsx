@@ -13,6 +13,7 @@ import MembersView from "@/components/members-view";
 import ModalLayer from "@/components/modal-layer";
 import PageHead from "@/components/ui/page-head";
 import PeopleView from "@/components/people-view";
+import CartaDeFondo from "@/components/avion/carta-de-fondo";
 import RutaGuardada from "@/components/avion/ruta-guardada";
 import { EsqueletoDeAgenda, EsqueletoDePersonas, EsqueletoDeViajes } from "@/components/ui/esqueleto";
 import SideNav from "@/components/side-nav";
@@ -73,6 +74,9 @@ export default function Workspace() {
 
   return (
     <div className="shell">
+      {/* La carta de vuelo quieta y tenue detrás del área de trabajo. Va antes
+          del contenido y por debajo de él (`.carta-de-fondo`). */}
+      <CartaDeFondo />
       <div
         className="app-content ml-[var(--db-rail-width)] max-[1025px]:ml-[var(--db-rail-width-compact)] max-[820px]:ml-0"
         inert={modal ? true : undefined}

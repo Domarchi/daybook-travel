@@ -721,6 +721,129 @@ small {
   }
 }
 
+/* La carta de vuelo detrás de las pantallas de la coordinación
+   (components/avion/carta-de-fondo.tsx). Una capa fija del alto de la ventana,
+   del ancho del área de trabajo (sin el riel) y por debajo del contenido
+   (`.shell > .app-content` tiene z-index 1). No recibe toques ni se imprime.
+
+   Todo sale de los tokens con color-mix: la rejilla apenas se distingue del
+   lienzo, los rótulos y las rutas un poco más, y el brillo dorado de la marca
+   arriba a la derecha. En oscuro los porcentajes suben porque sobre negro el
+   mismo porcentaje se ve menos. La máscara la deja entera arriba a la derecha y
+   la apaga hacia abajo a la izquierda, donde están las tablas y los
+   formularios; de la máscara solo cuenta la opacidad, así que el color opaco
+   es cualquiera (el lienzo). */
+.carta-de-fondo {
+  --carta-fondo-linea: color-mix(in srgb, var(--db-text) 10%, transparent);
+  --carta-fondo-rotulo: color-mix(in srgb, var(--db-text) 22%, transparent);
+  --carta-fondo-ruta: color-mix(in srgb, var(--db-text) 26%, transparent);
+  --carta-fondo-dorado: color-mix(in srgb, var(--db-brand) 45%, transparent);
+  --carta-fondo-brillo: color-mix(in srgb, var(--db-brand) 10%, transparent);
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 0;
+  width: calc(100% - var(--db-rail-width));
+  height: 100%;
+  pointer-events: none;
+  background: radial-gradient(ellipse 55% 50% at 100% 0, var(--carta-fondo-brillo), transparent);
+  mask-image: linear-gradient(to bottom left, var(--db-bg) 15%, transparent 80%);
+}
+
+:root[data-theme="light"] .carta-de-fondo {
+  --carta-fondo-linea: color-mix(in srgb, var(--db-text) 7%, transparent);
+  --carta-fondo-rotulo: color-mix(in srgb, var(--db-text) 18%, transparent);
+  --carta-fondo-ruta: color-mix(in srgb, var(--db-text) 20%, transparent);
+  --carta-fondo-dorado: color-mix(in srgb, var(--db-brand) 35%, transparent);
+  --carta-fondo-brillo: color-mix(in srgb, var(--db-brand) 6%, transparent);
+}
+
+/* Los mismos cortes que el margen de `.app-content` (components/workspace.tsx). */
+@media (width < 1025px) {
+  .carta-de-fondo {
+    width: calc(100% - var(--db-rail-width-compact));
+  }
+}
+
+/* En el teléfono no hay riel al lado y el contenido ocupa todo el ancho: menos
+   líneas, una sola ruta y más chica (al 70 %, desde la esquina de arriba a la
+   derecha, para que no quede pegada al borde izquierdo), sin rosa (esa esquina
+   es de Bita) y la carta se apaga antes, hacia abajo. */
+@media (width < 820px) {
+  .carta-de-fondo {
+    width: 100%;
+    mask-image: linear-gradient(to bottom, var(--db-bg), transparent 60%);
+  }
+
+  .carta-fondo-rutas {
+    transform-origin: 1440px 0;
+    transform: scale(0.7);
+  }
+
+  .carta-de-fondo [data-solo-ancho] {
+    display: none;
+  }
+}
+
+@media print {
+  .carta-de-fondo {
+    display: none;
+  }
+}
+
+/* Trazos de un píxel a cualquier escala de la carta. */
+.carta-de-fondo line,
+.carta-de-fondo path,
+.carta-de-fondo circle {
+  vector-effect: non-scaling-stroke;
+}
+
+.carta-fondo-linea {
+  stroke: var(--carta-fondo-linea);
+  stroke-width: 1;
+}
+
+.carta-fondo-rotulo {
+  fill: var(--carta-fondo-rotulo);
+  font-family: var(--db-font-mono);
+  font-size: var(--db-text-overline);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.carta-fondo-ruta {
+  fill: none;
+  stroke: var(--carta-fondo-ruta);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 6;
+  stroke-linecap: round;
+}
+
+.carta-fondo-aeropuerto {
+  fill: var(--carta-fondo-ruta);
+}
+
+.carta-fondo-obra,
+.carta-de-fondo .carta-aguja-norte {
+  fill: var(--carta-fondo-dorado);
+}
+
+.carta-de-fondo .carta-rosa-linea {
+  stroke: var(--carta-fondo-linea);
+}
+
+.carta-de-fondo .carta-aguja-sur {
+  fill: var(--carta-fondo-linea);
+  opacity: 1;
+}
+
+/* La rosa va al 60 %: la N se agranda para quedar en unos 10 px. */
+.carta-de-fondo .carta-rosa-texto {
+  fill: var(--carta-fondo-rotulo);
+  font-family: var(--db-font-mono);
+  font-size: 18px;
+}
+
 /* La primera carga: el avión cruza la línea de izquierda a derecha. */
 .avion-cargando {
   position: relative;
