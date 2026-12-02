@@ -531,11 +531,6 @@ small {
   stroke-linecap: round;
 }
 
-.ruta-punteada.avion-mapa-ruta {
-  stroke-width: 1.5;
-  stroke-dasharray: 1 7;
-}
-
 .ruta-hecha {
   fill: none;
   stroke: var(--avion-dorado);
@@ -571,6 +566,124 @@ small {
 @keyframes avion-aterriza {
   40% {
     transform: scale(1.5);
+  }
+}
+
+/* La carta de vuelo del fondo de la entrada (components/avion/mapa-de-rutas.tsx
+   y, bajo 1100 px, components/avion/arco-de-la-entrada.tsx). Todo tenue: es un
+   fondo y la tarjeta manda. */
+.carta-meridiano {
+  stroke: var(--db-border-subtle);
+  stroke-dasharray: 2 6;
+}
+
+.carta-paralelo {
+  stroke: var(--db-border);
+  stroke-dasharray: 2 6;
+}
+
+.carta-latitud,
+.carta-oceano,
+.carta-rosa-texto {
+  fill: var(--db-text-muted);
+  font-family: var(--db-font-mono);
+  /* El mínimo de la escala común (11 px), aunque en la maqueta eran 10. */
+  font-size: var(--db-text-overline);
+  font-variant-numeric: tabular-nums;
+}
+
+.carta-latitud {
+  opacity: 0.8;
+}
+
+.carta-oceano {
+  letter-spacing: 0.5em;
+  opacity: 0.5;
+}
+
+.carta-costa {
+  fill: none;
+  stroke: var(--db-text-muted);
+  stroke-width: 1.2;
+  opacity: 0.35;
+}
+
+.carta-ruta {
+  fill: none;
+  stroke: var(--db-text-muted);
+  stroke-width: 1.2;
+  opacity: 0.5;
+}
+
+.carta-estela {
+  stroke-width: 1.6;
+}
+
+.carta-aeropuerto {
+  fill: var(--db-text-muted);
+  opacity: 0.6;
+}
+
+.carta-pulso {
+  fill: none;
+  stroke: var(--avion-dorado);
+}
+
+.carta-rosa-linea {
+  fill: none;
+  stroke: var(--db-border);
+}
+
+.carta-aguja-norte {
+  fill: var(--avion-dorado);
+}
+
+.carta-aguja-sur {
+  fill: var(--db-text-muted);
+  opacity: 0.5;
+}
+
+/* La rosa va pegada al borde izquierdo y crece con el alto de la ventana: en
+   una ventana angosta para su alto tocaría la tarjeta, y ahí no se dibuja. */
+.carta-rosa {
+  display: none;
+}
+
+@media (min-aspect-ratio: 3/2), (min-width: 1200px) and (min-aspect-ratio: 13/10) {
+  .carta-rosa {
+    display: inline;
+  }
+}
+
+/* La entrada: la costa y las rutas se dibujan (`stroke-dashoffset`, con
+   pathLength=1) y los rótulos aparecen, escalonados por `--retardo`. Mientras
+   el reloj no arranca, el avión y las estelas no se ven: el reloj les pone la
+   opacidad en línea. Con «reducir movimiento» no hay nada de esto y queda la
+   pose quieta del HTML. */
+@media (prefers-reduced-motion: no-preference) {
+  .carta-traza {
+    animation: carta-traza var(--duracion, 1.2s) cubic-bezier(0.25, 0.7, 0.25, 1) var(--retardo, 0s) both;
+  }
+
+  .carta-aparece {
+    animation: carta-aparece 500ms ease-out var(--retardo, 0s) both;
+  }
+
+  .carta-avion,
+  .carta-estela {
+    opacity: 0;
+  }
+}
+
+@keyframes carta-traza {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes carta-aparece {
+  from {
+    opacity: 0;
   }
 }
 
