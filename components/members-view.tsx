@@ -14,6 +14,8 @@ import { EsqueletoDeTabla } from "@/components/ui/esqueleto";
 import { Input, Label, Select } from "@/components/ui/field";
 import { StatusPill } from "@/components/ui/status-pill";
 import { StaticOverviewCard } from "@/components/ui/overview-card";
+import Cifra from "@/components/ui/cifra";
+import { filaEnCascada, useCascadaAlLlegar } from "@/components/ui/cascada";
 import { TableWrap } from "@/components/ui/table-wrap";
 import {
   CELDA_PRINCIPAL,
@@ -45,6 +47,8 @@ export default function MembersView() {
   const [nuevoCorreo, setNuevoCorreo] = useState("");
   const [nuevoRol, setNuevoRol] = useState<RolDeAcceso>("member");
   const [avisoDelFormulario, setAvisoDelFormulario] = useState("");
+  // Las filas que reemplazan al esqueleto entran en cascada; al volver a cargar no.
+  const cascada = useCascadaAlLlegar(miembros !== null);
 
   const cargar = useCallback(async () => {
     const { data, error: fallo } = await db().rpc("list_members");
@@ -107,17 +111,17 @@ export default function MembersView() {
       <div className="mb-5 grid grid-cols-3 gap-3 max-[760px]:grid-cols-1">
         <StaticOverviewCard className="grid-cols-1 [&>strong]:col-start-1">
           <span>Con acceso</span>
-          <strong>{resumen.activos}</strong>
+          <strong>{miembros ? <Cifra valor={resumen.activos} /> : resumen.activos}</strong>
           <small>Pueden entrar hoy</small>
         </StaticOverviewCard>
         <StaticOverviewCard className="grid-cols-1 [&>strong]:col-start-1">
           <span>Administradores</span>
-          <strong>{resumen.administradores}</strong>
+          <strong>{miembros ? <Cifra valor={resumen.administradores} /> : resumen.administradores}</strong>
           <small>Manejan esta lista</small>
         </StaticOverviewCard>
         <StaticOverviewCard className="grid-cols-1 [&>strong]:col-start-1">
           <span>Desactivados</span>
-          <strong>{resumen.desactivados}</strong>
+          <strong>{miembros ? <Cifra valor={resumen.desactivados} /> : resumen.desactivados}</strong>
           <small>Se pueden reactivar</small>
         </StaticOverviewCard>
       </div>
@@ -213,11 +217,11 @@ export default function MembersView() {
                 </Td>
               </Tr>
             ) : (
-              miembros.map((miembro) => {
+              miembros.map((miembro, indice) => {
                 const esMio = miembro.email === miCorreo?.toLowerCase();
                 const trabajando = ocupado === miembro.email;
                 return (
-                  <Tr key={miembro.email}>
+                  <Tr key={miembro.email} {...filaEnCascada(cascada, indice)}>
                     <Td data-label="Correo" className={CELDA_PRINCIPAL}>
                       <div className="grid gap-0.5">
                         <strong className="break-all text-foreground">{miembro.email}</strong>

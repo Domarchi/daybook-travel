@@ -801,6 +801,14 @@ small {
     transform: none !important;
   }
 
+  /* La raya del riel y el fondo de los segmentados (@daybook/design 0.11)
+     saltan a su lugar: la regla de arriba les dejaría deslizarse en 140 ms.
+     Conservan el fundido, como todo lo demás. */
+  .db-rail-marker,
+  .db-seg-thumb {
+    transition-property: opacity !important;
+  }
+
   /* El avión de la carga no cruza: queda quieto a mitad de la línea. La regla
      de arriba lo dejaría cruzar una vez en 140 ms y salir de la vista. */
   .avion-cargando-vuelo {

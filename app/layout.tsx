@@ -5,6 +5,7 @@ import { SCRIPT_TEMA_INICIAL } from "@/lib/tema";
 import "@daybook/design/tokens.css";
 import "@daybook/design/riel.css";
 import "@daybook/design/estados.css";
+import "@daybook/design/movimiento.css";
 import "@daybook/design/marca.css";
 import "./globals.css";
 

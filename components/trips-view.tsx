@@ -12,6 +12,7 @@ import { ESPERA_LARGA, diasEsperando, textoDeEspera } from "../lib/solicitudes";
 import { textoDeRevision } from "../lib/revision";
 import { esReservable } from "../lib/reserva";
 import RutaDelViaje from "@/components/ui/ruta-del-viaje";
+import { filaEnCascada } from "@/components/ui/cascada";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Input, Label, Select } from "@/components/ui/field";
 import { StatusPill } from "@/components/ui/status-pill";
@@ -81,6 +82,7 @@ export default function TripsView() {
     statusFilter,
     trips,
     visibleTrips,
+    filasEnCascada,
   } = useApp();
 
   // La cuenta que muestra la barra. Mientras se cierra, el número real ya es 0
@@ -431,8 +433,8 @@ export default function TripsView() {
               </tr>
             </THead>
             <TBody>
-              {visibleTrips.map((trip) => (
-                <Tr key={trip.id}>
+              {visibleTrips.map((trip, indice) => (
+                <Tr key={trip.id} {...filaEnCascada(filasEnCascada, indice)}>
                   {/* En tarjeta, un viaje que no se puede marcar no lleva la fila
                       "Seleccionar —": eran 44 px de nada al comienzo de cada tarjeta. */}
                   <Td

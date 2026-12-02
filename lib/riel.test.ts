@@ -10,7 +10,8 @@ const leer = (ruta: string) => readFile(new URL(`../${ruta}`, import.meta.url), 
 
 test("la lista del riel usa las clases comunes, en dos grupos, con Configuración al final", async () => {
   const nav = await leer("components/side-nav.tsx");
-  assert.match(nav, /<div className="db-rail-scroll">\s*<nav className="db-rail-nav" aria-label="Navegación principal">/);
+  // Desde la 0.11, la raya que se desliza va primera, antes de la lista.
+  assert.match(nav, /<div className="db-rail-scroll">\s*<span ref=\{raya\} className="db-rail-marker" aria-hidden="true" \/>\s*<nav className="db-rail-nav" aria-label="Navegación principal">/);
   assert.match(nav, /<p className="db-rail-section">Operación<\/p>[\s\S]*<p className="db-rail-section">Administración<\/p>/);
   assert.match(nav, /const administracion = \[ACTIVIDAD, \.\.\.\(isAdmin && !demo \? \[ACCESOS\] : \[\]\), CONFIGURACION\];/);
   assert.match(nav, /className="db-rail-link"\s*aria-current=\{actual \? "page" : undefined\}/);

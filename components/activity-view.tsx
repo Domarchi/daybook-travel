@@ -17,6 +17,7 @@ import { ArrowRight, Clock } from "lucide-react";
 import EmptyState from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { filaEnCascada, useCascadaAlLlegar } from "@/components/ui/cascada";
 import { EsqueletoDeLista } from "@/components/ui/esqueleto";
 import { ENTIDADES_DE_ACTIVIDAD, agruparPorDia, describir, juntarLlegadas } from "../lib/actividad";
 import { localDate } from "../lib/format";
@@ -75,6 +76,9 @@ export default function ActivityView() {
   useEffect(() => {
     if (!demo) void cargar(0);
   }, [demo, cargar]);
+
+  // La primera página reemplaza al esqueleto y sus filas entran en cascada.
+  const cascada = useCascadaAlLlegar(items !== null);
 
   // Los ids de lo que llegó con la vista abierta: solo esas filas entran animadas.
   const [llegadas, setLlegadas] = useState<ReadonlySet<number>>(() => new Set());
@@ -147,6 +151,8 @@ export default function ActivityView() {
   }
 
   const grupos = agruparPorDia(items, localDate());
+  // El número de fila de la cascada sigue de un día al otro.
+  const filaDe = new Map(items.map((item, indice) => [item.id, indice]));
   const nuevas = items.filter((item) => esNovedad(item, visitaAnterior, userId)).length;
 
   return (
@@ -166,6 +172,7 @@ export default function ActivityView() {
             {grupo.items.map((item) => {
               const e = describir(item, mapas);
               const nueva = esNovedad(item, visitaAnterior, userId);
+              const enCascada = filaEnCascada(cascada, filaDe.get(item.id) ?? 0);
               const abrir = e.abre
                 ? () => {
                     if (e.abre?.tipo === "viaje") {
@@ -180,7 +187,9 @@ export default function ActivityView() {
               return (
                 <li
                   key={e.id}
+                  style={enCascada.style}
                   className={cn(
+                    enCascada.className,
                     "grid grid-cols-[52px_1fr_auto] items-start gap-3 border-b border-line px-4 py-3 last:border-b-0 max-[760px]:grid-cols-[44px_1fr]",
                     llegadas.has(item.id) && "tablero-llega",
                   )}

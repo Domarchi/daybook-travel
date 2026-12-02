@@ -8,6 +8,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { formatDate } from "../lib/format";
 import { idsConNombreRepetido } from "../lib/personas-repetidas";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { filaEnCascada } from "@/components/ui/cascada";
 import { FilterPills } from "@/components/ui/filter-pills";
 import { ShiftBadge, tonoDeJornada } from "@/components/ui/shift-badge";
 import { useApp } from "../app/store";
@@ -26,6 +28,7 @@ export default function PeopleView() {
     setPeopleQuery: setQuery,
     showPersonTrips,
     visiblePeople,
+    filasEnCascada,
   } = useApp();
 
   // Fichas que comparten nombre con otra. Se marcan en la lista para que se vean
@@ -100,9 +103,12 @@ export default function PeopleView() {
 
       {visiblePeople.length ? (
         <div className="overflow-hidden rounded-lg border border-line bg-surface">
-          {visiblePeople.map((person, index) => (
+          {visiblePeople.map((person, index) => {
+            const cascada = filaEnCascada(filasEnCascada, index);
+            return (
             <article
-              className="grid min-h-[106px] grid-cols-[42px_minmax(210px,1.25fr)_minmax(190px,0.9fr)_minmax(150px,0.55fr)_auto] items-center gap-[18px] border-b border-line px-[18px] py-[17px] last:border-b-0 max-[1120px]:grid-cols-[36px_minmax(190px,1.2fr)_minmax(170px,0.8fr)_minmax(130px,0.55fr)] max-[760px]:grid-cols-[28px_minmax(0,1fr)] max-[760px]:gap-3 max-[760px]:px-[14px] max-[760px]:py-[15px]"
+              style={cascada.style}
+              className={cn(cascada.className, "grid min-h-[106px] grid-cols-[42px_minmax(210px,1.25fr)_minmax(190px,0.9fr)_minmax(150px,0.55fr)_auto] items-center gap-[18px] border-b border-line px-[18px] py-[17px] last:border-b-0 max-[1120px]:grid-cols-[36px_minmax(190px,1.2fr)_minmax(170px,0.8fr)_minmax(130px,0.55fr)] max-[760px]:grid-cols-[28px_minmax(0,1fr)] max-[760px]:gap-3 max-[760px]:px-[14px] max-[760px]:py-[15px]")}
               key={person.id}
             >
               <span className="text-overline text-muted tabular-nums" aria-hidden="true">
@@ -174,7 +180,8 @@ export default function PeopleView() {
                 </Button>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <EmptyState

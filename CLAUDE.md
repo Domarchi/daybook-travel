@@ -359,6 +359,15 @@ rota. Nada de reescritura de una sentada.
      `text-rail-*` se quitaron. `riel.css` va sin capa, así que le gana a Tailwind: no le
      pongas utilidades que choquen con lo que ya fija (por eso la ✕ del cajón se monta
      solo en el teléfono en vez de esconderse con `hidden`).
+   - Desde la 0.11 (`@daybook/design/movimiento.css`) están conectadas las piezas comunes de
+     movimiento, con sus mediciones en `components/ui/use-movimiento.ts`: la raya del riel que
+     se desliza (`.db-rail-marker`, primera dentro de `.db-rail-scroll`, también en el cajón), el
+     fondo que se desliza en `FilterPills` (Personas y los dos segmentados del calendario), las
+     cifras que cambian en las tarjetas de la Agenda y de Accesos (`components/ui/cifra.tsx`;
+     las de Costos no, porque cambian al filtrar) y las filas en cascada de la primera carga
+     (`components/ui/cascada.ts`: Viajes y Personas con `filasEnCascada` de `use-datos`, que se
+     enciende solo cuando la primera carga reemplaza al esqueleto; Actividad y Accesos con
+     `useCascadaAlLlegar`). Con «reducir movimiento» la raya y el fondo saltan (`globals.css`).
    - El logo es el sello común de `@daybook/design/marca.css` (desde la 0.8.0): `BrandLogo`
      dibuja `.db-lockup` (símbolo de 40 px desde la 0.10 + DAYBOOK + TRAVEL en texto), `BrandMark` el
      `.db-mark` (56 px con `grande`, en la tarjeta de entrada) y el riel usa

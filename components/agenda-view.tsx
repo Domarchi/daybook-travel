@@ -6,6 +6,7 @@ import { rutaDelProximoMovimiento } from "../lib/avion-en-ruta";
 import { textoDeEspera } from "../lib/solicitudes";
 import type { Trip } from "../lib/types";
 import ArcoDelProximo from "@/components/avion/arco-del-proximo";
+import Cifra from "@/components/ui/cifra";
 import { Button } from "@/components/ui/button";
 import { OverviewCard } from "@/components/ui/overview-card";
 import { Select } from "@/components/ui/field";
@@ -114,7 +115,7 @@ export default function AgendaView({
           onClick={onPurchase}
         >
           <span>Por comprar ahora</span>
-          <strong>{porComprar}</strong>
+          <strong><Cifra valor={porComprar} /></strong>
           <small>
             {purchaseSummary.vencidos > 0
               ? `${purchaseSummary.vencidos} con fecha vencida`
@@ -130,7 +131,7 @@ export default function AgendaView({
         </OverviewCard>
         <OverviewCard type="button" onClick={onRequested}>
           <span>Pendientes de confirmación</span>
-          <strong>{requestedCount}</strong>
+          <strong><Cifra valor={requestedCount} /></strong>
           <small>
             {requestedCount && esperaMasLarga !== null
               ? `La más antigua, ${textoDeEspera(esperaMasLarga)}`
@@ -140,7 +141,7 @@ export default function AgendaView({
         </OverviewCard>
         <OverviewCard type="button" onClick={onPeople}>
           <span>Personas activas</span>
-          <strong>{activeCount}</strong>
+          <strong><Cifra valor={activeCount} /></strong>
           <small>En el proyecto</small>
           <ChevronRight size={18} />
         </OverviewCard>
