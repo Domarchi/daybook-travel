@@ -8,7 +8,9 @@
 // botón de tema. Sobre la tarjeta no había lugar: en un teléfono de 375 × 667
 // la cabecera, la tarjeta y el pie ya pasan del alto de la pantalla, así que
 // cualquier franja encima habría bajado el formulario. Está posicionado de
-// forma absoluta: no ocupa lugar ni recibe eventos.
+// forma absoluta: no ocupa lugar ni recibe eventos. Los códigos se alinean hacia
+// adentro del arco para no tocar «Gestión de traslados». Bajo 360 px el arco no
+// se dibuja: ahí ya no queda espacio entre la marca y el botón de tema.
 //
 // Con «reducir movimiento» queda quieto al 90 % de la ida, con su estela, como
 // el HTML del servidor (`useBucleDelAvion`).
@@ -36,7 +38,7 @@ export default function ArcoDeLaEntrada() {
 
   return (
     <svg
-      className="avion-en-ruta pointer-events-none absolute inset-y-0 right-12 -z-[1] my-auto h-16 w-[120px] opacity-75 min-[1100px]:hidden"
+      className="avion-en-ruta pointer-events-none absolute inset-y-0 right-11 -z-[1] my-auto h-16 w-[120px] opacity-75 max-[359px]:hidden min-[1100px]:hidden"
       viewBox="0 0 120 64"
       aria-hidden="true"
       focusable="false"
@@ -66,10 +68,10 @@ export default function ArcoDeLaEntrada() {
       <Rombo x={ARCO.desde.x} y={ARCO.desde.y} alto={5} className="fill-[var(--avion-dorado)]" />
       <circle className="carta-aeropuerto" cx={ARCO.hasta.x} cy={ARCO.hasta.y} r={2.5} />
       <g className="avion-codigo fill-[var(--db-text-muted)] text-overline">
-        <text x={ARCO.desde.x} y={60} textAnchor="middle">
+        <text x={ARCO.desde.x - 6} y={60} textAnchor="start">
           CPO
         </text>
-        <text x={ARCO.hasta.x} y={60} textAnchor="middle">
+        <text x={ARCO.hasta.x + 6} y={60} textAnchor="end">
           SCL
         </text>
       </g>
