@@ -57,6 +57,7 @@ Cron de Vercel todos los días a las 21:00 UTC (`vercel.json`): las 18:00 en el 
 - Para probar sin enviar: `GET /api/cron/recordatorios?simular=1` con `Authorization: Bearer $CRON_SECRET` devuelve los mensajes armados.
 - La respuesta normal solo trae cantidades. Si un envío falla, sigue con los demás; si fallan todos, responde 502.
 - No guarda qué ya mandó: si alguien vuelve a llamar la ruta el mismo día, se repite el aviso. El cron corre una vez al día.
+- La pantalla del trabajador solo promete un aviso por un canal que funciona: `app/mis-vuelos/page.tsx` calcula en el servidor `canalesDeRecordatorio` (`CRON_SECRET`, la URL y la llave de servicio de Supabase, y las variables completas del canal) y le pasa a la pantalla dos sí o no, nunca los valores. Sin ningún canal configurado no dice nada del aviso y deja solo el calendario; con uno, nombra ese, y si la ficha no tiene el dato, pide ese dato y no el otro.
 
 ### Variables en Vercel
 

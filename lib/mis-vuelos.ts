@@ -91,6 +91,32 @@ export function leerMisVuelos(crudo: unknown): MisVuelos | null {
   };
 }
 
+/**
+ * Por qué canales sale de verdad el recordatorio del día antes: lo calcula el
+ * servidor con `canalesDeRecordatorio` (lib/recordatorios-handler.ts) y a la
+ * pantalla solo llegan estos dos sí o no, nunca las llaves.
+ */
+export type CanalesDeRecordatorio = { correo: boolean; whatsapp: boolean };
+
+/**
+ * Qué dice Mis vuelos del aviso del día antes. Solo nombra un canal que el
+ * servidor tiene configurado y para el que la ficha tiene el dato; si el
+ * servidor no tiene ninguno, no promete nada (null) y queda el calendario.
+ */
+export function textoDeRecordatorios(
+  persona: Pick<MisVuelos["persona"], "tieneCorreo" | "tieneTelefono">,
+  canales: CanalesDeRecordatorio,
+): string | null {
+  if (!canales.whatsapp && !canales.correo) return null;
+  const llegan = [
+    canales.whatsapp && persona.tieneTelefono && "WhatsApp",
+    canales.correo && persona.tieneCorreo && "correo",
+  ].filter(Boolean);
+  if (llegan.length) return `El día antes de cada vuelo con pasaje te llega un aviso por ${llegan.join(" y por ")}.`;
+  const faltan = [canales.whatsapp && "tu teléfono", canales.correo && "tu correo"].filter(Boolean);
+  return `Para recibir un aviso el día antes, pide a la coordinación que agregue ${faltan.join(" o ")}.`;
+}
+
 export type EstadoParaTrabajador = {
   etiqueta: string;
   tono: "listo" | "pendiente" | "pasado" | "problema";

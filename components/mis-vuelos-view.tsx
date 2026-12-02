@@ -33,6 +33,8 @@ import {
   misVuelosDesdeFicha,
   sentidoParaTrabajador,
   separarViajes,
+  textoDeRecordatorios,
+  type CanalesDeRecordatorio,
   type MisVuelos,
   type ViajeDelTrabajador,
 } from "@/lib/mis-vuelos";
@@ -58,7 +60,7 @@ const AVISO =
 const AVISO_ERROR =
   "border-[color-mix(in_srgb,var(--danger)_45%,var(--border))] bg-[color-mix(in_srgb,var(--danger)_8%,var(--surface))] text-danger";
 
-export default function MisVuelosView() {
+export default function MisVuelosView({ canales }: { canales: CanalesDeRecordatorio }) {
   const [estado, setEstado] = useState<Estado>("cargando");
   const [datos, setDatos] = useState<MisVuelos | null>(null);
   const [demo, setDemo] = useState(false);
@@ -174,7 +176,7 @@ export default function MisVuelosView() {
         ) : estado === "entrar" ? (
           <FormularioDeEntrada entrar={entrar} ocupado={ocupado} error={error} verDemostracion={verDemostracion} />
         ) : datos ? (
-          <ListaDeVuelos datos={datos} demo={demo} error={error} />
+          <ListaDeVuelos datos={datos} demo={demo} error={error} canales={canales} />
         ) : null}
       </section>
     </main>
@@ -247,7 +249,17 @@ function FormularioDeEntrada({
   );
 }
 
-function ListaDeVuelos({ datos, demo, error }: { datos: MisVuelos; demo: boolean; error: string }) {
+function ListaDeVuelos({
+  datos,
+  demo,
+  error,
+  canales,
+}: {
+  datos: MisVuelos;
+  demo: boolean;
+  error: string;
+  canales: CanalesDeRecordatorio;
+}) {
   const { proximos, anteriores } = separarViajes(datos.viajes, datos.hoy);
   const [siguiente, ...despues] = proximos;
   const primerNombre = datos.persona.nombre.split(/\s+/)[0];
@@ -285,7 +297,7 @@ function ListaDeVuelos({ datos, demo, error }: { datos: MisVuelos; demo: boolean
           ))}
         </section>
       )}
-      <Recordatorios datos={datos} demo={demo} />
+      <Recordatorios datos={datos} demo={demo} canales={canales} />
       {anteriores.length > 0 && (
         <details className="group rounded-lg border border-line bg-surface">
           <summary className="flex min-h-11 cursor-pointer items-center justify-between px-4 text-meta font-semibold text-foreground-soft">
@@ -363,24 +375,19 @@ function Dato({ termino, valor, fuerte = false }: { termino: string; valor: stri
   );
 }
 
-function Recordatorios({ datos, demo }: { datos: MisVuelos; demo: boolean }) {
+function Recordatorios({ datos, demo, canales }: { datos: MisVuelos; demo: boolean; canales: CanalesDeRecordatorio }) {
   const origen = typeof window === "undefined" ? "" : window.location.origin;
   const enlaces = datos.calendario ? enlacesDeCalendario(origen, datos.calendario) : null;
   const { copiado, copiar } = useCopiar(enlaces?.https ?? "");
-  const canales = [
-    datos.persona.tieneTelefono && "WhatsApp",
-    datos.persona.tieneCorreo && "correo",
-  ].filter(Boolean);
+  // Solo se nombra un canal que el servidor tiene configurado (lib/mis-vuelos.ts).
+  const aviso = textoDeRecordatorios(datos.persona, canales);
+  if (!aviso && !enlaces) return null;
   return (
     <section aria-labelledby="recordatorios" className="grid gap-3 rounded-lg border border-line bg-surface p-4">
       <h2 id="recordatorios" className="flex items-center gap-2 text-body font-semibold text-foreground">
         <Plane size={17} aria-hidden="true" /> Recordatorios
       </h2>
-      <p className="text-meta text-foreground-soft">
-        {canales.length
-          ? `El día antes de cada vuelo con pasaje te llega un aviso por ${canales.join(" y por ")}.`
-          : "Para recibir un aviso el día antes, pide a la coordinación que agregue tu teléfono o tu correo."}
-      </p>
+      {aviso && <p className="text-meta text-foreground-soft" data-mis-vuelos-aviso>{aviso}</p>}
       {enlaces && (
         <>
           <p className="text-meta text-foreground-soft">
