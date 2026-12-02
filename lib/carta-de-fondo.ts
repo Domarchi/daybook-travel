@@ -10,7 +10,9 @@ import {
   ALTO_DE_LA_CARTA,
   ANCHO_DE_LA_CARTA,
   arcoDelVuelo,
+  meridianos,
   paralelos,
+  yDeLatitud,
   type Vuelo,
 } from "./carta-de-vuelo.ts";
 
@@ -28,20 +30,58 @@ export const VISTA_DEL_FONDO = `0 ${SUBIDA_DE_LA_CARTA} ${ANCHO_DE_LA_CARTA} ${A
 /** La y donde termina lo que se ve de la carta del fondo. */
 export const FONDO_DE_LA_VISTA = SUBIDA_DE_LA_CARTA + ALTO_DE_LA_CARTA;
 
+/**
+ * Cuántos píxeles de pantalla mide un píxel de la carta, en cualquier ventana.
+ * Antes la carta se estiraba hasta cubrir la ventana (slice): en una ventana
+ * más alta que ancha, o en una captura de página completa, crecía al doble y
+ * las rutas bajaban hasta el aviso de la demostración, los filtros y los
+ * botones, y los rótulos de canto quedaban cortados en el borde. Con la escala
+ * fija, la carta va pegada arriba a la derecha y lo que se ve depende solo de
+ * la distancia a esa esquina; lo que sobra de ventana lo cubre la rejilla
+ * extendida (`meridianosDelFondo`, `paralelosDelFondo`).
+ */
+export const ESCALA_DEL_FONDO = 0.9;
+
+/**
+ * Hasta dónde llega la rejilla, en píxeles de pantalla desde la esquina de
+ * arriba a la derecha: un área de trabajo de 4000 px de ancho y 1700 de alto.
+ */
+export const ANCHO_CUBIERTO = 4000;
+export const ALTO_CUBIERTO = 1700;
+
+/** Los meridianos de la carta, cada 160 px, extendidos a la izquierda hasta cubrir `ANCHO_CUBIERTO`. */
+export function meridianosDelFondo(): number[] {
+  const paso = 160;
+  const izquierda = ANCHO_DE_LA_CARTA - ANCHO_CUBIERTO / ESCALA_DEL_FONDO;
+  const primero = meridianos()[0] - Math.ceil((meridianos()[0] - izquierda) / paso) * paso;
+  return meridianos(ANCHO_DE_LA_CARTA, paso, primero);
+}
+
+/** La x donde empiezan los paralelos: el meridiano de más a la izquierda. */
+export const X_DE_LA_REJILLA = meridianosDelFondo()[0];
+
 /** «26° S», como en la carta de la entrada. */
 export const rotuloDeLatitud = (grados: number) => `${grados}° S`;
+
+/** El primer paralelo par que ya queda más abajo de `ALTO_CUBIERTO`: la rejilla no termina a la vista. */
+const ULTIMO_PARALELO = (() => {
+  const yMasBaja = SUBIDA_DE_LA_CARTA + ALTO_CUBIERTO / ESCALA_DEL_FONDO;
+  let grados = 24;
+  while (yDeLatitud(grados) < yMasBaja) grados += 2;
+  return grados;
+})();
 
 /** Un paralelo del fondo: su latitud, su y, su rótulo (si lleva) y si en el teléfono se omite. */
 export type ParaleloDelFondo = { grados: number; y: number; rotulo: string | null; soloAncho: boolean };
 
 /**
- * Los paralelos de la carta, cada 2°, hasta 38° S para cubrir la carta subida.
- * Llevan rótulo uno de cada `cada` grados, desde el primero: 24°, 28°, 32° y
- * 36° S. En el teléfono quedan solo esos, para que la rejilla no se vea cargada
- * en 390 px.
+ * Los paralelos de la carta, cada 2°, desde 24° S hasta cubrir `ALTO_CUBIERTO`
+ * bajo la carta subida (56° S). Llevan rótulo uno de cada `cada` grados, desde
+ * el primero: 24°, 28°, 32°… En el teléfono quedan solo esos, para que la
+ * rejilla no se vea cargada en 390 px.
  */
 export function paralelosDelFondo(cada = 4): ParaleloDelFondo[] {
-  const lista = paralelos(24, 38);
+  const lista = paralelos(24, ULTIMO_PARALELO);
   const primero = lista[0]?.grados ?? 0;
   return lista.map(({ grados, y }) => {
     const conRotulo = (grados - primero) % cada === 0;
