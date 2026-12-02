@@ -3,6 +3,12 @@
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 
+// Los fondos animados de la entrada (la carta de vuelo y el arco del teléfono)
+// mueven el avión cuadro a cuadro: su HTML cambia solo mientras corre el
+// recorrido de Tab. Son decorativos (aria-hidden, sin foco ni eventos), así que
+// la restauración byte a byte se compara sin ellos; todo lo demás sigue exacto.
+const SIN_FONDO_ANIMADO = `(nodo => { const copia=nodo.cloneNode(true); copia.querySelectorAll('[data-mapa-de-rutas],[data-arco-de-la-entrada]').forEach(fondo => fondo.remove()); return copia.outerHTML; })`;
+
 const states = new Set([
   'login','login-error','request','request-success','request-error','request-cooldown',
   'update-ready','update-invalid','update-policy','update-mismatch','update-error','signout-error',
@@ -28,7 +34,7 @@ export async function exerciseTabMutants({cdp,state,order,stops,viewport,certify
           if (targets.length !== 1 || ${Boolean(peer)} && peers.length !== 1) return false;
           const target=targets[0], peer=peers[0] ?? null;
           const main=document.querySelector('main');
-          const before=main.outerHTML;
+          const before=${SIN_FONDO_ANIMADO}(main);
           const tabindex=target.getAttribute('tabindex');
           const markers=[];
           if (peer) {
@@ -61,7 +67,7 @@ export async function exerciseTabMutants({cdp,state,order,stops,viewport,certify
             } else if (tabindex === null) target.removeAttribute('tabindex');
             else target.setAttribute('tabindex',tabindex);
             delete window.__travelTabMutation;
-            return main.outerHTML === before;
+            return ${SIN_FONDO_ANIMADO}(main) === before;
           })()`);
           assert.equal(restored,true,`T1 ${id}: restauración privada byte a byte`);
         }
@@ -81,7 +87,7 @@ export async function exerciseTabMutants({cdp,state,order,stops,viewport,certify
       const installed=await cdp.evaluate(`(() => {
         if (window.__travelTabMutation || window.__travelBoundaryMutation) return false;
         if (document.querySelectorAll('main').length !== 1) return false;
-        const body=document.body, before=body.cloneNode(true).outerHTML;
+        const body=document.body, before=${SIN_FONDO_ANIMADO}(body);
         const tabindex=body.getAttribute('tabindex');
         const mutation=${JSON.stringify(mutation)};
         const node=mutation === 'body-tabindex0' ? null : document.createElement('button');
@@ -113,7 +119,7 @@ export async function exerciseTabMutants({cdp,state,order,stops,viewport,certify
           else if (tabindex === null) body.removeAttribute('tabindex');
           else body.setAttribute('tabindex',tabindex);
           delete window.__travelBoundaryMutation;
-          return document.body === body && body.outerHTML === before;
+          return document.body === body && ${SIN_FONDO_ANIMADO}(body) === before;
         })()`);
         assert.equal(restored,true,`M1 ${id}: restauración privada byte a byte`);
       }
