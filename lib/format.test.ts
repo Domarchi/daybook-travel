@@ -46,6 +46,10 @@ test("formatDateTime muestra fecha y hora del historial", () => {
   const salida = formatDateTime("2026-09-07T15:30:00Z");
   assert.match(salida, /2026/);
   assert.match(salida, /\d{2}:\d{2}/);
+  // 24 horas, como el resto de la aplicación: nunca «05:30 p. m.».
+  const tarde = formatDateTime("2026-09-07T20:30:00Z");
+  assert.doesNotMatch(tarde, /[ap]\.\s?m\./);
+  assert.match(tarde, /\b(1[3-9]|2[0-3]):30\b/);
 });
 
 test("nextWeekday encuentra el lunes del turno 4×3", () => {

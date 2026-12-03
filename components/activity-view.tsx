@@ -32,11 +32,13 @@ const POR_PAGINA = 50;
 const CADA_CUANTO_MS = 60_000;
 
 const hora = (instante: string) =>
-  new Intl.DateTimeFormat("es-CL", { hour: "2-digit", minute: "2-digit", timeZone: "America/Santiago" }).format(
+  new Intl.DateTimeFormat("es-CL", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Santiago" }).format(
     new Date(instante),
   );
 
-function autorDe(item: HistoryItem) {
+/** Quién hizo el cambio. Los de la cuenta que mira dicen «Tú». */
+function autorDe(item: HistoryItem, yo: string | null | undefined) {
+  if (yo && item.actor === yo) return "Tú";
   if (item.actor_email) return item.actor_email;
   if (item.actor) return `Usuario ${item.actor.slice(0, 8)}`;
   return "Cambio interno";
@@ -233,7 +235,7 @@ export default function ActivityView() {
                       )}
                       <strong className="text-foreground">{e.titulo}</strong> · {e.sujeto}
                     </p>
-                    <small className="text-muted">{autorDe(item)}</small>
+                    <small className="text-muted">{autorDe(item, userId)}</small>
                     {e.cambios.length > 0 && (
                       <ul className="grid gap-[2px] text-caption text-foreground-soft">
                         {e.cambios.map((cambio) => (
