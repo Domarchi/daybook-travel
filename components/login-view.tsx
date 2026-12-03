@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import BrandIdentity from "@/components/ui/brand-identity";
 import BrandMark from "@/components/ui/brand-mark";
 import ThemeToggle from "@/components/ui/theme-toggle";
@@ -122,7 +122,7 @@ export function LoginView({
               className="mt-[3px] w-full justify-between"
             >
               {busy ? "Ingresando…" : "Entrar"}
-              {!busy && <ArrowUpRight size={18} />}
+              {!busy && <ArrowRight size={18} aria-hidden="true" />}
             </Button>
           </form>
           <a href="/recuperar-clave" data-recovery-action className="flex min-h-11 items-center justify-center text-meta text-foreground-soft underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]">
@@ -146,7 +146,7 @@ export function LoginView({
           onClick={enterDemo}
           className="w-full justify-between"
         >
-          Abrir demostración <ArrowUpRight size={18} />
+          Abrir demostración <ArrowRight size={18} aria-hidden="true" />
         </Button>
       </section>
       <footer className={"relative z-[1] " + PIE}>
