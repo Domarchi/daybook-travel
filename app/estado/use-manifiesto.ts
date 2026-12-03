@@ -92,7 +92,7 @@ export function useManifiesto(e: Entrada) {
     );
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "daybook-travel-solicitud.csv";
+    anchor.download = `daybook-travel-solicitud-${localDate()}.csv`;
     anchor.click();
     URL.revokeObjectURL(url);
     setNotice(

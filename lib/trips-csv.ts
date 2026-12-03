@@ -29,6 +29,10 @@ export const ENCABEZADOS_CSV = [
   "Monto CLP",
 ] as const;
 
+/** «Subida» o «Bajada», como en la pantalla; los dos CSV dicen lo mismo. */
+export const sentidoCsv = (sentido: string) =>
+  sentido === "SUBIDA" ? "Subida" : sentido === "BAJADA" ? "Bajada" : sentido;
+
 /**
  * Las filas del CSV, una por viaje. Si se pasa `acreditacionDe`, agrega la
  * columna «Acreditación» con lo que devuelva para cada viaje.
@@ -43,7 +47,7 @@ export function csvDeViajes(
     ...viajes.map((viaje) => [
       nombreDe(viaje.person_id),
       viaje.date,
-      viaje.direction,
+      sentidoCsv(viaje.direction),
       viaje.origin,
       viaje.destination,
       viaje.requested_time,
@@ -71,7 +75,7 @@ export function csvDeCostos(viajes: Trip[], nombreDe: (personId: string) => stri
       .map((viaje) => [
         viaje.date,
         nombreDe(viaje.person_id),
-        viaje.direction === "SUBIDA" ? "Subida" : viaje.direction === "BAJADA" ? "Bajada" : viaje.direction,
+        sentidoCsv(viaje.direction),
         viaje.origin,
         viaje.destination,
         viaje.status,

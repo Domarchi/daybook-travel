@@ -330,7 +330,7 @@ export default function TripDialog() {
               <span className="grid gap-[2px]">
                 <strong className="text-foreground">Datos de reserva</strong>
                 <small className="text-muted">
-                  PNR, vuelo y monto cuando estén disponibles
+                  Código de reserva, vuelo y monto cuando estén disponibles
                 </small>
               </span>
               <ChevronRight size={18} />

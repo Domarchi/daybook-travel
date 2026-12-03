@@ -142,7 +142,8 @@ test("lib/brand.ts expone constantes Daybook, no FCC_*", async () => {
 
 test("CSV y Excel exponen identidad Daybook sin romper aliases antiguos", async () => {
   const manifiesto = await readFile(path("app/estado/use-manifiesto.ts"), "utf8");
-  assert.match(manifiesto, /daybook-travel-solicitud\.csv/);
+  // Con la fecha en el nombre, como el PDF.
+  assert.match(manifiesto, /daybook-travel-solicitud-\$\{localDate\(\)\}\.csv/);
   assert.equal(PERSON_EXCEL_FIELDS[0], "daybookId");
   assert.equal(TRIP_EXCEL_FIELDS[0], "daybookId");
 
