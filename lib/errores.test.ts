@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { mensajeDeError } from "./errores.ts";
+import { esSinConexion, mensajeDeCarga, mensajeDeError } from "./errores.ts";
 
 test("sin señal: se dice que no hay conexión y que lo escrito sigue ahí", () => {
   const fetch = new TypeError("Failed to fetch");
@@ -77,4 +77,14 @@ test("la anticipación la cambia un administrador; los demás la ven escrita", a
   // Si la base no lo deja (RLS), el update no da error pero no devuelve filas.
   assert.match(guardar, /\.select\("purchase_window_days"\);/);
   assert.match(guardar, /if \(error \|\| !data\?\.length\) \{\s*setPurchaseWindow\(anterior\);/);
+});
+
+test("al cargar, sin señal no es lo mismo que un servidor con error", () => {
+  const sinSenal = { message: "TypeError: Failed to fetch", code: "" };
+  const servidor = { message: "falla simulada", code: "XX000" };
+  assert.equal(esSinConexion(sinSenal), true);
+  assert.equal(esSinConexion(servidor), false);
+  assert.match(mensajeDeCarga(sinSenal), /^Sin conexión\./);
+  assert.equal(mensajeDeCarga(servidor), "No se pudo cargar la información. Intenta de nuevo.");
+  assert.doesNotMatch(mensajeDeCarga(servidor), /conexión/);
 });

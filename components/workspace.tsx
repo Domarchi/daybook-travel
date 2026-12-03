@@ -82,6 +82,18 @@ export default function Workspace() {
         inert={modal ? true : undefined}
         aria-hidden={modal ? true : undefined}
       >
+        {/* El primer Tab de cada pantalla: sin él había que pasar por las ocho
+            filas del riel para llegar al contenido. Solo se ve con el foco. */}
+        <a
+          href="#contenido"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:border focus:border-line-strong focus:bg-surface focus:px-4 focus:py-3 focus:text-meta focus:font-semibold focus:text-foreground focus:shadow-[var(--shadow)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--focus)]"
+          onClick={(evento) => {
+            evento.preventDefault();
+            document.getElementById("contenido")?.focus();
+          }}
+        >
+          Saltar al contenido
+        </a>
         <SideNav />
         {/* El velo detrás del menú del teléfono: tocarlo lo cierra. Siempre
             montado (`.db-rail-scrim`): se funde al abrir y al cerrar, y cerrado
@@ -121,7 +133,7 @@ export default function Workspace() {
         </header>
 
         {/* Contenido con el tope y el margen de la familia: 1360 px y 32 px. */}
-        <main className="mx-auto min-h-screen w-[min(100%,calc(var(--db-content-max)_+_2_*_var(--db-content-gutter)))] px-[var(--db-content-gutter)] pt-7 pb-6 max-[820px]:pt-[22px] max-[760px]:px-4">
+        <main id="contenido" tabIndex={-1} className="mx-auto min-h-screen outline-none w-[min(100%,calc(var(--db-content-max)_+_2_*_var(--db-content-gutter)))] px-[var(--db-content-gutter)] pt-7 pb-6 max-[820px]:pt-[22px] max-[760px]:px-4">
           {demo && (
             <div className="mb-4 border-l-2 border-line-strong pl-3 text-meta text-foreground-soft">
               <span>

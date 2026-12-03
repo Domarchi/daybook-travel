@@ -7,7 +7,7 @@ import { StatePanel, StateText, StateTitle } from "@/components/ui/state-panel";
 import { useApp } from "../app/store";
 
 export default function AccessState() {
-  const { accessStatus, reload } = useApp();
+  const { accessStatus, cargaSinConexion, reload } = useApp();
 
   return (
     <StatePanel as="section" aria-live="polite">
@@ -19,8 +19,12 @@ export default function AccessState() {
       ) : accessStatus === "error" ? (
         <>
           <RefreshCw size={25} />
-          <StateTitle as="h1">No se pudo comprobar tu acceso</StateTitle>
-          <StateText>Revisa la conexión.</StateText>
+          <StateTitle as="h1">No se pudo cargar la información</StateTitle>
+          <StateText>
+            {cargaSinConexion
+              ? "Revisa la conexión e intenta de nuevo."
+              : "Falló el servidor, no tu conexión. Intenta de nuevo en unos minutos."}
+          </StateText>
           <Button type="button" variant="primary" onClick={reload}>
             Reintentar
           </Button>

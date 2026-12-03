@@ -313,7 +313,8 @@ export default function Bita() {
       onKeyDown={alTeclearPanel}
       className="fixed right-6 bottom-6 z-[40] flex h-[min(720px,calc(100dvh-48px))] w-[min(440px,calc(100vw-32px))] flex-col overflow-hidden rounded-lg border border-line bg-surface text-foreground shadow-[0_24px_64px_rgb(17_18_15/0.28)] max-[760px]:inset-0 max-[760px]:h-dvh max-[760px]:w-full max-[760px]:rounded-none max-[760px]:border-0"
     >
-      <header className="flex items-center justify-between gap-3 bg-[#1c1d1a] py-3 pr-2 pl-4 text-[#f3efe4] max-[760px]:pt-[max(12px,env(safe-area-inset-top))]">
+      {/* Un div y no un <header>: aquí un header se lee como un segundo «banner» de la página. */}
+      <div className="flex items-center justify-between gap-3 bg-[#1c1d1a] py-3 pr-2 pl-4 text-[#f3efe4] max-[760px]:pt-[max(12px,env(safe-area-inset-top))]">
         <div className="flex min-w-0 items-center gap-3">
           <BitaAvatar size={40} thinking={enviando} />
           <div className="min-w-0">
@@ -330,7 +331,7 @@ export default function Bita() {
         >
           <X size={18} />
         </button>
-      </header>
+      </div>
 
       <div
         ref={registro}
