@@ -224,7 +224,13 @@ export default function Workspace() {
             );
             return notice.ruta ? (
               <div className="toast toast-con-dibujo" key={notice.id}>
-                <RutaGuardada ruta={notice.ruta} />
+                {/* El dibujo se pliega cuando el avión llega (`.toast-dibujo`):
+                    después queda la fila sola, que tapa menos de la tabla. */}
+                <div className="toast-dibujo">
+                  <div>
+                    <RutaGuardada ruta={notice.ruta} />
+                  </div>
+                </div>
                 <div className="toast-fila">{fila}</div>
               </div>
             ) : (
