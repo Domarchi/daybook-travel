@@ -12,8 +12,12 @@ test("la lista del riel usa las clases comunes, en dos grupos, con Configuració
   const nav = await leer("components/side-nav.tsx");
   // Desde la 0.11, la raya que se desliza va primera, antes de la lista.
   assert.match(nav, /<div className="db-rail-scroll">\s*<span ref=\{raya\} className="db-rail-marker" aria-hidden="true" \/>\s*<nav className="db-rail-nav" aria-label="Navegación principal">/);
-  assert.match(nav, /<p className="db-rail-section">Operación<\/p>[\s\S]*<p className="db-rail-section">Administración<\/p>/);
-  assert.match(nav, /const administracion = \[ACTIVIDAD, \.\.\.\(isAdmin && !demo \? \[ACCESOS\] : \[\]\), CONFIGURACION\];/);
+  // Actividad va con la operación. El segundo grupo se llama «Administración»
+  // solo si trae Accesos; a un miembro le queda «Cuenta», con Configuración.
+  assert.match(nav, /<p className="db-rail-section">Operación<\/p>[\s\S]*<p className="db-rail-section">\{administra \? "Administración" : "Cuenta"\}<\/p>/);
+  assert.match(nav, /const operacion = \[\.\.\.OPERACION, ACTIVIDAD\];/);
+  assert.match(nav, /const administra = isAdmin && !demo;/);
+  assert.match(nav, /const segundoGrupo = administra \? \[ACCESOS, CONFIGURACION\] : \[CONFIGURACION\];/);
   assert.match(nav, /className="db-rail-link"\s*aria-current=\{actual \? "page" : undefined\}/);
   assert.match(nav, /<span className="db-rail-link__label">\{label\}<\/span>/);
   // Las novedades cuentan, no piden atención: pastilla gris, sin --alert.

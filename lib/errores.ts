@@ -28,6 +28,19 @@ function codigo(error: unknown): string {
   return typeof code === "string" ? code : "";
 }
 
+/**
+ * Si un error es de la red (sin señal) y no una respuesta de la base. Al
+ * cargar los datos se dicen distinto: «revisa la conexión» con un servidor que
+ * respondió 500 manda a buscar un problema que no existe.
+ */
+export const esSinConexion = (error: unknown) => SIN_CONEXION.test(texto(error));
+
+/** El aviso cuando falla la carga de personas, viajes y documentos. */
+export const mensajeDeCarga = (error: unknown) =>
+  esSinConexion(error)
+    ? "Sin conexión. No se pudo cargar la información. Intenta de nuevo cuando vuelva la señal."
+    : "No se pudo cargar la información. Intenta de nuevo.";
+
 const conPunto = (mensaje: string) => (/[.!?…»]$/.test(mensaje) ? mensaje : `${mensaje}.`);
 
 export function mensajeDeError(error: unknown, destino: DestinoDelError = "global"): string {

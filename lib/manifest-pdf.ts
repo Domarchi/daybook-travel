@@ -22,7 +22,7 @@ export async function crearManifiestoPdf(bloques: Bloque[], date: string, logo: 
     doc.setFont("helvetica", "bold").setFontSize(18).setTextColor(DAYBOOK_INK);
     doc.text("Solicitud de pasajes", 18, 47);
     doc.setFont("helvetica", "normal").setFontSize(9).setTextColor("#5f6058");
-    doc.text(`Generada el ${formatDate(date)} · ${total} ${total === 1 ? "pasaje" : "pasajes"} · ${bloques.length} ${bloques.length === 1 ? "bloque de viaje" : "bloques de viaje"}${continuation ? " · Continuación" : ""}`, 18, 55);
+    doc.text(`Generada el ${formatDate(date)} · ${total} ${total === 1 ? "pasaje" : "pasajes"} · ${bloques.length} ${bloques.length === 1 ? "vuelo" : "vuelos"}${continuation ? " · Continuación" : ""}`, 18, 55);
     if (demo) {
       doc.setFont("helvetica", "bold").setFontSize(8).setTextColor(DAYBOOK_INK);
       doc.text("DEMOSTRACIÓN · DATOS FICTICIOS", 18, 62);

@@ -30,7 +30,7 @@ test("Viajes: en el teléfono una fila marca todos los que se pueden marcar", as
   assert.match(vista, /className="mb-\[9px\] hidden min-h-11 [^"]*max-\[760px\]:flex"/);
 });
 
-test("Agenda: la entrega de coordinación va antes del calendario y muestra solo lo pendiente", async () => {
+test("Agenda: «Hoy y mañana» va antes del calendario y muestra solo lo pendiente", async () => {
   const [vista, panel, entrega] = await Promise.all([
     leer("components/agenda-view.tsx"),
     leer("components/agenda-panel.tsx"),

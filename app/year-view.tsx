@@ -646,7 +646,7 @@ export default function YearView({
           >
             {weekdays.map((day) => (
               <span
-                className="px-[5px] pt-[2px] pb-[7px] text-right text-overline font-bold text-muted uppercase"
+                className="px-[9px] pt-[2px] pb-[7px] text-left text-overline font-bold text-muted uppercase max-[760px]:px-[6px]"
                 role="columnheader"
                 key={day}
               >

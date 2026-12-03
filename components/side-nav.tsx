@@ -96,7 +96,11 @@ export default function SideNav() {
 
   const cuenta = { demo, email, isAdmin, accessStatus };
   const quien = nombreDeLaCuenta(cuenta);
-  const administracion = [ACTIVIDAD, ...(isAdmin && !demo ? [ACCESOS] : []), CONFIGURACION];
+  // Actividad es de todos y va con la operación. El segundo grupo se llama
+  // «Administración» solo si trae Accesos; a un miembro le queda su cuenta.
+  const operacion = [...OPERACION, ACTIVIDAD];
+  const administra = isAdmin && !demo;
+  const segundoGrupo = administra ? [ACCESOS, CONFIGURACION] : [CONFIGURACION];
 
   const temaSiguiente = siguientePreferenciaDeTema(preferenciaTema);
   const IconoTema = ICONO_DE_TEMA[preferenciaTema];
@@ -171,9 +175,9 @@ export default function SideNav() {
         <span ref={raya} className="db-rail-marker" aria-hidden="true" />
         <nav className="db-rail-nav" aria-label="Navegación principal">
           <p className="db-rail-section">Operación</p>
-          {OPERACION.map((destino, indice) => fila(destino, indice === 0))}
-          <p className="db-rail-section">Administración</p>
-          {administracion.map((destino) => fila(destino))}
+          {operacion.map((destino, indice) => fila(destino, indice === 0))}
+          <p className="db-rail-section">{administra ? "Administración" : "Cuenta"}</p>
+          {segundoGrupo.map((destino) => fila(destino))}
         </nav>
       </div>
 

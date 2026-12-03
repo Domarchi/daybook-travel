@@ -581,7 +581,7 @@ async function telefono(cdpPort, appUrl) {
     assert.equal(
       await cdp.evaluate(`!!(document.getElementById("handoff-title").compareDocumentPosition(document.getElementById("calendar-title")) & Node.DOCUMENT_POSITION_FOLLOWING)`),
       true,
-      "la entrega de coordinación va antes del calendario",
+      "«Hoy y mañana» va antes del calendario",
     );
     const leyenda = await cdp.evaluate(`document.querySelector('[aria-label="Leyenda del calendario"]').innerText.replace(/\\s+/g, " ")`);
     assert.match(leyenda, /10 = 10×10.*S\/T = sin turno.*\? = por confirmar/, `la leyenda en el teléfono: «${leyenda}»`);
@@ -653,7 +653,7 @@ async function telefono(cdpPort, appUrl) {
 
     assert.equal(await cdp.evaluate(`document.documentElement.scrollWidth`), 390, "nada se sale a 390 px");
     assert.deepEqual(lista, [], "sin errores en la consola");
-    return "teléfono: entrega antes del calendario, leyenda, cajón del ☰ (Escape, velo y ✕), Filtros (n), marcar todos, documentos plegados y Más";
+    return "teléfono: «Hoy y mañana» antes del calendario, leyenda, cajón del ☰ (Escape, velo y ✕), Filtros (n), marcar todos, documentos plegados y Más";
   } finally {
     cdp.close();
   }

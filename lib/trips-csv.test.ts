@@ -31,6 +31,9 @@ test("el CSV lleva BOM, separador punto y coma y una fila por viaje", () => {
   assert.equal(filas[0], ENCABEZADOS_CSV.map((h) => `"${h}"`).join(";"));
   assert.equal(filas[1].split(";")[0], '"Persona p1"');
   assert.equal(filas[1].split(";").length, ENCABEZADOS_CSV.length);
+  // El sentido se lee como en la pantalla y en el CSV de costos, no «SUBIDA».
+  assert.equal(filas[1].split(";")[2], '"Subida"');
+  assert.equal(filas[2].split(";")[2], '"Bajada"');
 });
 
 test("la columna de acreditación solo aparece si se pide", () => {

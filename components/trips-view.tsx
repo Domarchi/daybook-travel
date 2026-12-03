@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 
 import EmptyState from "@/components/ui/empty-state";
 import { DibujoAvionEnLosa } from "@/components/avion/vacios";
-import { ArrowDownLeft, ArrowUpRight, ClipboardList, Clock, RefreshCw, Search, SlidersHorizontal, TriangleAlert, X } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, ChevronRight, ClipboardList, Clock, RefreshCw, Search, SlidersHorizontal, TriangleAlert, X } from "lucide-react";
 import { formatDate, localDate } from "../lib/format";
 import { TRIP_STATUSES as statuses } from "../lib/types";
 import { diasParaVolar } from "../lib/purchase";
@@ -545,7 +545,7 @@ export default function TripsView() {
                         {/* Entre 761 y 1365 px queda solo la flecha: así la tabla cabe
                             a 1280 con el riel abierto. El texto sigue para el lector. */}
                         <span className="min-[761px]:max-[1365px]:sr-only">Abrir</span>
-                        <ArrowUpRight size={15} />
+                        <ChevronRight size={15} aria-hidden="true" />
                       </Button>
                       <Button
                         type="button"

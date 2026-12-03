@@ -8,8 +8,8 @@
 // El teléfono recuerda la sesión: el token va en localStorage. Si la base dice
 // que ya no vale (código nuevo, acceso quitado, 180 días), se vuelve a entrar.
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
-import { ArrowUpRight, CalendarPlus, LogOut, Plane } from "lucide-react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { ArrowRight, CalendarPlus, LogOut, Plane } from "lucide-react";
 import BrandIdentity from "@/components/ui/brand-identity";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { db } from "@/lib/supabase";
 import { localDate } from "@/lib/format";
 import { makeDemoPeople, makeDemoTrips } from "@/lib/demo";
+import { useTema } from "@/app/estado/use-tema";
 import { avanceDelVuelo, rutaConCodigos } from "@/lib/avion-en-ruta";
 import ArcoDelVuelo from "@/components/avion/arco-del-vuelo";
 import AvionEnLosa from "@/components/avion/avion-en-losa";
@@ -61,6 +62,9 @@ const AVISO_ERROR =
   "border-[color-mix(in_srgb,var(--danger)_45%,var(--border))] bg-[color-mix(in_srgb,var(--danger)_8%,var(--surface))] text-danger";
 
 export default function MisVuelosView({ canales }: { canales: CanalesDeRecordatorio }) {
+  // El tema como en la coordinación: sigue al sistema mientras la página está
+  // abierta (el script del <head> solo lo pone al cargar).
+  useTema();
   const [estado, setEstado] = useState<Estado>("cargando");
   const [datos, setDatos] = useState<MisVuelos | null>(null);
   const [demo, setDemo] = useState(false);
@@ -194,6 +198,20 @@ function FormularioDeEntrada({
   error: string;
   verDemostracion: () => void;
 }) {
+  // Tras un RUT o código equivocado el botón se desactiva mientras pregunta y
+  // el foco caía al cuerpo de la página. Vuelve al código (o al RUT, si está
+  // vacío), seleccionado para escribirlo de nuevo; el campo nombra el aviso.
+  const formulario = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!error) return;
+    const campo = (nombre: string) => formulario.current?.elements.namedItem(nombre);
+    const rut = campo("rut");
+    const destino = rut instanceof HTMLInputElement && !rut.value.trim() ? rut : campo("codigo");
+    if (destino instanceof HTMLInputElement) {
+      destino.focus();
+      destino.select();
+    }
+  }, [error]);
   return (
     <div className="grid gap-3">
       <div className="rounded-lg border border-line bg-surface p-6 shadow-[var(--shadow)]">
@@ -203,7 +221,7 @@ function FormularioDeEntrada({
         <p className="mt-2 mb-5 text-meta text-muted">
           Entra con tu RUT y el código de 4 dígitos que te mandó la coordinación de la obra.
         </p>
-        <form onSubmit={entrar} aria-busy={ocupado} className="grid gap-[15px]">
+        <form ref={formulario} onSubmit={entrar} aria-busy={ocupado} className="grid gap-[15px]">
           <Label>
             RUT
             <Input
@@ -218,6 +236,8 @@ function FormularioDeEntrada({
             Código
             <Input
               name="codigo"
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? "mis-vuelos-error" : undefined}
               type="password"
               inputMode="numeric"
               autoComplete="current-password"
@@ -230,11 +250,11 @@ function FormularioDeEntrada({
           </Label>
           <Button type="submit" variant="primary" disabled={ocupado} className="mt-[3px] w-full justify-between">
             {ocupado ? "Entrando…" : "Ver mis vuelos"}
-            {!ocupado && <ArrowUpRight size={18} />}
+            {!ocupado && <ArrowRight size={18} aria-hidden="true" />}
           </Button>
         </form>
         {error && (
-          <p role="alert" className={cn(AVISO, AVISO_ERROR, "mt-3")}>
+          <p id="mis-vuelos-error" role="alert" className={cn(AVISO, AVISO_ERROR, "mt-3")}>
             {error}
           </p>
         )}
@@ -243,7 +263,7 @@ function FormularioDeEntrada({
         </small>
       </div>
       <Button type="button" onClick={verDemostracion} className="w-full justify-between" data-mis-vuelos-demo>
-        Ver demostración <ArrowUpRight size={18} />
+        Ver demostración <ArrowRight size={18} aria-hidden="true" />
       </Button>
     </div>
   );
@@ -336,8 +356,9 @@ function TarjetaDeViaje({ viaje, hoy, destacada = false }: { viaje: ViajeDelTrab
       )}
     >
       {ruta && <ArcoDelVuelo ruta={ruta} avance={avanceDelVuelo(viaje, hoy)} />}
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="grid gap-[2px]">
+      {/* La pastilla siempre arriba a la derecha: el texto se parte, ella no baja. */}
+      <div className="flex items-start justify-between gap-2">
+        <div className="grid min-w-0 gap-[2px]">
           <strong className={cn("text-foreground", destacada ? "text-title leading-[1.2]" : "text-body")}>
             {fechaParaTrabajador(viaje.fecha, hoy)}
           </strong>
@@ -347,7 +368,7 @@ function TarjetaDeViaje({ viaje, hoy, destacada = false }: { viaje: ViajeDelTrab
         </div>
         <span
           className={cn(
-            "inline-flex min-h-[var(--db-badge-height)] items-center gap-[5px] rounded-[var(--db-badge-radius)] px-[var(--db-badge-padding-x)] text-[length:var(--db-badge-font-size)] [font-weight:var(--db-badge-weight)] whitespace-nowrap",
+            "inline-flex min-h-[var(--db-badge-height)] shrink-0 items-center gap-[5px] rounded-[var(--db-badge-radius)] px-[var(--db-badge-padding-x)] text-[length:var(--db-badge-font-size)] [font-weight:var(--db-badge-weight)] whitespace-nowrap",
             "before:size-[var(--db-badge-dot)] before:rounded-full before:bg-current before:content-['']",
             TONO[estado.tono],
           )}

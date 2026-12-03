@@ -28,7 +28,7 @@ export default function GenerateDialog() {
   // pasar. Con varias, cada una sigue los días de su propia ficha.
   const persona = generationPeople.length === 1 ? generationPeople[0] : null;
   const ritmo = !persona
-    ? "Cada persona sigue la jornada y los días de viaje de su ficha."
+    ? "Cada persona sigue el turno y los días de viaje de su ficha."
     : persona.shift === "4×3"
       ? `Sube los ${nombreDia(persona.up_weekday ?? 1)} y baja los ${nombreDia(
           persona.down_weekday ?? 4,
@@ -55,7 +55,7 @@ export default function GenerateDialog() {
               onChange={(event) => setGenerateSelection(event.target.value)}
             >
               <option value="all">
-                Todas las personas activas con jornada ({planificables.length})
+                Todas las activas con turno ({planificables.length})
               </option>
               {planificables.map((person) => (
                 <option key={person.id} value={person.id}>

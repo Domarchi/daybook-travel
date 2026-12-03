@@ -12,6 +12,7 @@ import { AccessStatus, Person, Trip } from "../../lib/types";
 import type { Avisos } from "./use-avisos";
 import type { Sesion } from "./use-sesion";
 import { avisoDeError } from "@/lib/avisos";
+import { esSinConexion, mensajeDeCarga } from "@/lib/errores";
 import { MS_DE_LA_CASCADA } from "@/components/ui/cascada";
 
 type Entrada = Avisos & Sesion;
@@ -31,6 +32,9 @@ export function useDatos(e: Entrada) {
   const [documents, setDocuments] = useState<DocumentoDePersona[]>([]);
 
   const [loading, setLoading] = useState(false);
+  // Si la última carga fallida fue por falta de señal o porque el servidor
+  // respondió con error: la pantalla de error dice cosas distintas.
+  const [cargaSinConexion, setCargaSinConexion] = useState(false);
 
   // La primera carga: las filas de Viajes y Personas que reemplazan al
   // esqueleto entran en cascada (`.db-row-in` de @daybook/design 0.11). Dura lo
@@ -131,13 +135,10 @@ export function useDatos(e: Entrada) {
         setFilasEnCascada(true);
       }
       setAccessStatus("allowed");
-    } catch {
+    } catch (error) {
+      setCargaSinConexion(esSinConexion(error));
       setAccessStatus((current) => (current === "allowed" ? current : "error"));
-      setNotice(
-        avisoDeError(
-          "No se pudo cargar la información. Revisa la conexión e intenta de nuevo.",
-        ),
-      );
+      setNotice(avisoDeError(mensajeDeCarga(error)));
     } finally {
       setLoading(false);
     }
@@ -176,6 +177,7 @@ export function useDatos(e: Entrada) {
   }, [email, demo]);
 
   return {
+    cargaSinConexion,
     accessStatus,
     setAccessStatus,
     isAdmin,

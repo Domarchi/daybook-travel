@@ -134,7 +134,7 @@ export default function ModalLayer() {
                       ? "Editar viaje"
                       : "Nuevo viaje"
                     : modal === "generate"
-                      ? "Crear calendario de turnos"
+                      ? "Planificar turnos"
                       : modal === "manifest"
                         ? "Manifiesto para solicitar"
                         : modal === "close"

@@ -141,8 +141,8 @@ export default function PersonDialog() {
               </Label>
             </FormGrid>
             <Hint>
-              Con el RUT entra a Mis vuelos. El teléfono (WhatsApp) y el correo reciben el recordatorio
-              el día antes de cada vuelo con pasaje.
+              Con el RUT entra a Mis vuelos. Con el teléfono (WhatsApp) o el correo se le manda su código.
+              El recordatorio del día antes todavía no está activo.
             </Hint>
           </FormSection>
         )}
