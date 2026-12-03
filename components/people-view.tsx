@@ -3,7 +3,7 @@
 import DocumentTypesPanel from "@/components/document-types-panel";
 import EmptyState from "@/components/ui/empty-state";
 import { ManifiestoEnBlanco } from "@/components/avion/vacios";
-import { ArrowUpRight, CalendarDays, ChevronRight, Ellipsis, FileSpreadsheet, KeyRound, Search, UserPlus } from "lucide-react";
+import { CalendarDays, ChevronRight, Ellipsis, FileSpreadsheet, KeyRound, Search, UserPlus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatDate } from "../lib/format";
 import { idsConNombreRepetido } from "../lib/personas-repetidas";
@@ -108,15 +108,15 @@ export default function PeopleView() {
             return (
             <article
               style={cascada.style}
-              className={cn(cascada.className, "grid min-h-[106px] grid-cols-[42px_minmax(210px,1.25fr)_minmax(190px,0.9fr)_minmax(150px,0.55fr)_auto] items-center gap-[18px] border-b border-line px-[18px] py-[17px] last:border-b-0 max-[1120px]:grid-cols-[36px_minmax(190px,1.2fr)_minmax(170px,0.8fr)_minmax(130px,0.55fr)] max-[760px]:grid-cols-[28px_minmax(0,1fr)] max-[760px]:gap-3 max-[760px]:px-[14px] max-[760px]:py-[15px]")}
+              className={cn(cascada.className, "grid min-h-[106px] grid-cols-[42px_minmax(170px,1.25fr)_minmax(150px,0.9fr)_minmax(140px,0.55fr)_auto] items-center gap-[18px] border-b border-line px-[18px] py-[17px] last:border-b-0 max-[1240px]:grid-cols-[36px_minmax(190px,1.2fr)_minmax(170px,0.8fr)_minmax(130px,0.55fr)] max-[760px]:grid-cols-[28px_minmax(0,1fr)] max-[760px]:gap-3 max-[760px]:px-[14px] max-[760px]:py-[15px]")}
               key={person.id}
             >
               <span className="text-overline text-muted tabular-nums" aria-hidden="true">
                 {String(index + 1).padStart(2, "0")}
               </span>
-              <div className="grid min-w-0 gap-[5px] max-[760px]:col-start-2">
-                <div className="flex items-center gap-[9px]">
-                  <h2 className="overflow-hidden text-emphasis leading-[1.25] tracking-[-0.02em] text-ellipsis whitespace-nowrap text-foreground">
+              <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[5px] max-[760px]:col-start-2">
+                <div className="flex min-w-0 items-center gap-[9px]">
+                  <h2 className="min-w-0 overflow-hidden text-emphasis leading-[1.25] tracking-[-0.02em] text-ellipsis whitespace-nowrap text-foreground">
                     {person.name}
                   </h2>
                   <span
@@ -153,11 +153,11 @@ export default function PeopleView() {
                 </ShiftBadge>
                 <small>Desde {formatDate(person.start_date)}</small>
               </div>
-              <div className="flex items-center justify-end gap-[6px] max-[1120px]:col-[2/-1] max-[1120px]:justify-start max-[760px]:col-start-2 max-[760px]:grid max-[760px]:w-full max-[760px]:grid-cols-2 max-[430px]:grid-cols-1">
+              <div className="flex items-center justify-end gap-[6px] max-[1240px]:col-[2/-1] max-[1240px]:justify-start max-[760px]:col-start-2 max-[760px]:grid max-[760px]:w-full max-[760px]:grid-cols-2 [&>button]:whitespace-nowrap">
                 {person.active && (
                   <Button
                     type="button"
-                    className="px-[10px] max-[760px]:col-span-2 max-[430px]:col-auto"
+                    className="px-[10px] max-[760px]:col-span-2"
                     onClick={() => openTrip(null, undefined, person.id)}
                   >
                     <UserPlus size={16} /> Nuevo viaje
@@ -176,7 +176,7 @@ export default function PeopleView() {
                   aria-label={`Editar a ${person.name}`}
                   onClick={() => openPerson(person)}
                 >
-                  Editar <ArrowUpRight size={16} />
+                  Editar <ChevronRight size={16} aria-hidden="true" />
                 </Button>
               </div>
             </article>

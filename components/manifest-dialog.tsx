@@ -95,7 +95,7 @@ export default function ManifestDialog() {
         {manifestPendientesDeAcreditacion.length > 0 && (
           <section
             aria-labelledby="acreditacion-pendiente"
-            className="mb-3 max-h-[34vh] shrink-0 overflow-y-auto rounded-md border border-[color-mix(in_srgb,var(--warning)_45%,var(--border))] bg-[color-mix(in_srgb,var(--warning)_8%,var(--surface))] px-3 py-[11px]"
+            className="mb-3 max-h-[34vh] shrink-0 overflow-y-auto rounded-md max-[760px]:max-h-none max-[760px]:overflow-visible border border-[color-mix(in_srgb,var(--warning)_45%,var(--border))] bg-[color-mix(in_srgb,var(--warning)_8%,var(--surface))] px-3 py-[11px]"
           >
             <h3 id="acreditacion-pendiente" className="text-meta text-foreground">
               Acreditación pendiente
