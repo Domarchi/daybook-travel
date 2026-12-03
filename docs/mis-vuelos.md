@@ -47,7 +47,7 @@ Todo vive en la base. El navegador del trabajador habla con Supabase como `anon`
 
 «Agregar a mi calendario» abre `webcal://…/api/mis-vuelos/calendario/<llave>`. El teléfono lo vuelve a pedir cada tanto (pedimos 6 horas), así que un cambio de vuelo llega solo. Cada evento lleva un aviso: 24 horas antes si tiene hora, o a las 18:00 de la víspera si es de día completo. En Google Calendar se pega el enlace en «Otros calendarios → Desde URL».
 
-Ojo: el iPhone, por omisión, quita los avisos de los calendarios suscritos («Quitar alertas» en Ajustes → Calendario → Cuentas). Los eventos se ven igual; el aviso lo cubren el correo y WhatsApp.
+Ojo: el iPhone, por omisión, quita los avisos de los calendarios suscritos («Quitar alertas» en Ajustes → Calendario → Cuentas). Los eventos se ven igual; el aviso lo cubrirán el correo y WhatsApp cuando estén configurados (al 3-dic-2026 no lo están en producción, y ni la pantalla del trabajador, ni la ficha, ni el manual lo prometen).
 
 ### Correo y WhatsApp: `GET /api/cron/recordatorios`
 
