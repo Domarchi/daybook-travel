@@ -179,12 +179,15 @@
   /* Texto apagado, borde de campo, peligro e información salen del paquete en
      los dos temas (antes Travel los fijaba aquí: el borde de campo #bfc2c4 no
      llegaba al 3:1 que pide la Fase 3). */
-  --four: #c95728;
-  --four-soft: rgba(201, 87, 40, 0.1);
-  --four-border: rgba(201, 87, 40, 0.32);
-  --ten: #2177c6;
-  --ten-soft: rgba(33, 119, 198, 0.1);
-  --ten-border: rgba(33, 119, 198, 0.3);
+  /* Los turnos, un poco más oscuros que antes: la pastilla lleva texto de 11 px
+     sobre su propio fondo tenue y con #c95728 y #2177c6 quedaba en 3,8 y 4,1:1.
+     Así pasan el 4,5:1 sobre tarjeta y sobre lienzo (4,8 y 4,9 en el peor caso). */
+  --four: #a8461d;
+  --four-soft: rgba(168, 70, 29, 0.1);
+  --four-border: rgba(168, 70, 29, 0.32);
+  --ten: #1b65aa;
+  --ten-soft: rgba(27, 101, 170, 0.1);
+  --ten-border: rgba(27, 101, 170, 0.3);
   --up: #187a55;
   --up-soft: rgba(24, 122, 85, 0.09);
   --down: #6f56b4;
