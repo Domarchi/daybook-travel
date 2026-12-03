@@ -38,13 +38,13 @@ export default function OperationalHandoff() {
   return (
     <section className="mb-4" aria-labelledby="handoff-title">
       <header className="mb-2">
-        <h2 id="handoff-title" className="text-heading">Entrega de coordinación</h2>
+        <h2 id="handoff-title" className="text-heading">Hoy y mañana</h2>
         <p className="mt-1 text-meta">
           {rows.length === 0
-            ? "Hoy y mañana no hay movimientos activos."
+            ? "No hay subidas ni bajadas."
             : pendientes.length === 0
-              ? `Hoy y mañana · ${rows.length === 1 ? "el movimiento tiene" : `los ${rows.length} movimientos tienen`} reserva, hora y equipaje.`
-              : `Hoy y mañana · ${pendientes.length} con datos pendientes.`}
+              ? `${rows.length === 1 ? "El movimiento tiene" : `Los ${rows.length} movimientos tienen`} reserva, hora y equipaje.`
+              : `${pendientes.length} de ${rows.length} con datos pendientes.`}
         </p>
       </header>
       {pendientes.length > 0 && <div className="divide-y divide-line rounded-md border border-line bg-surface">
