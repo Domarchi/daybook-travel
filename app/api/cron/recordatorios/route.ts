@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { manejarRecordatorios, type EntornoDeRecordatorios } from "@/lib/recordatorios-handler";
 import { enviarConResend } from "@/lib/send-mail";
 import { enviarPorWhatsapp } from "@/lib/send-whatsapp";
+import { despacharConectado, despachoListo } from "../../whatsapp/_dependencias";
 
 // El cron de Vercel llama a esta ruta cada tarde (ver vercel.json) con
 // `Authorization: Bearer $CRON_SECRET`: recuerda a quien vuela mañana su vuelo,
@@ -42,5 +43,8 @@ export async function GET(request: Request) {
         },
         mensaje,
       ),
+    // Los avisos del bot que no salieron al guardar (migración 017). Sin la
+    // cuenta de WhatsApp o sin la llave de servicio, no se intenta.
+    despachar: despachoListo() ? despacharConectado : undefined,
   });
 }

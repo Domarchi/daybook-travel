@@ -18,6 +18,8 @@ import {
 import type { MensajeDeCorreo } from "./send-mail.ts";
 import type { MensajeDeWhatsapp } from "./send-whatsapp.ts";
 import { DIRECCION_POR_OMISION } from "./urgent-alerts-handler.ts";
+import { accion } from "./whatsapp-entrada.ts";
+import type { CuentaDelDespacho } from "./whatsapp-handler.ts";
 
 export type EntornoDeRecordatorios = {
   CRON_SECRET?: string;
@@ -27,6 +29,12 @@ export type EntornoDeRecordatorios = {
   WHATSAPP_PHONE_NUMBER_ID?: string;
   WHATSAPP_TEMPLATE?: string;
   WHATSAPP_TEMPLATE_LANG?: string;
+  /**
+   * «1» si la plantilla del recordatorio tiene los botones de respuesta rápida
+   * «Confirmo» y «Tengo un problema» (bot de WhatsApp, docs/whatsapp-bot.md).
+   * Mandar botones a una plantilla que no los tiene hace que Meta la rechace.
+   */
+  WHATSAPP_TEMPLATE_BOTONES?: string;
   APP_URL?: string;
 };
 
@@ -60,13 +68,20 @@ export async function manejarRecordatorios({
   consultar,
   enviarCorreo,
   enviarWhatsapp,
+  despachar,
 }: {
   request: Request;
   entorno: EntornoDeRecordatorios;
   /** Llama a `worker_reminder_data()` con la llave de servicio. */
   consultar: () => Promise<unknown>;
   enviarCorreo: (mensaje: MensajeDeCorreo) => Promise<void>;
-  enviarWhatsapp: (mensaje: MensajeDeWhatsapp) => Promise<void>;
+  enviarWhatsapp: (mensaje: MensajeDeWhatsapp) => Promise<unknown>;
+  /**
+   * Vacía la cola de avisos del bot (pasaje emitido, viaje cambiado o anulado)
+   * por si algo no pasó por la pantalla. Opcional: sin la migración 017 o sin
+   * el bot configurado, no se llama.
+   */
+  despachar?: () => Promise<CuentaDelDespacho>;
 }): Promise<Response> {
   const secreto = entorno.CRON_SECRET ?? "";
   if (!secreto) return json({ error: "Los recordatorios no están configurados." }, 503);
@@ -100,7 +115,13 @@ export async function manejarRecordatorios({
     .map((viaje) => ({ para: [viaje.correo!], ...correoDeRecordatorio(viaje, datos.hoy, direccion) }));
   const whatsapps = datos.viajes
     .filter((viaje) => viaje.telefono)
-    .map((viaje) => ({ para: viaje.telefono!, parametros: parametrosDeWhatsapp(viaje, datos.hoy) }));
+    .map((viaje) => ({
+      para: viaje.telefono!,
+      parametros: parametrosDeWhatsapp(viaje, datos.hoy),
+      ...(entorno.WHATSAPP_TEMPLATE_BOTONES === "1" && viaje.id
+        ? { botones: [accion.confirmar(viaje.id), accion.problema(viaje.id)] }
+        : {}),
+    }));
 
   if (simular) {
     return json({
@@ -138,10 +159,20 @@ export async function manejarRecordatorios({
     }
   }
 
+  // Los avisos del bot que quedaron en la cola. Si falla, el recordatorio ya salió.
+  let avisos: CuentaDelDespacho | null = null;
+  if (despachar) {
+    try {
+      avisos = await despachar();
+    } catch (error) {
+      console.error("recordatorios: avisos sin despachar", error instanceof Error ? error.message : "error");
+    }
+  }
+
   const enviados = cuenta.correo.enviados + cuenta.whatsapp.enviados;
   const fallidos = cuenta.correo.fallidos + cuenta.whatsapp.fallidos;
   // Todo lo que se intentó falló: lo más probable es la configuración, y el
   // registro del cron de Vercel lo muestra en rojo.
   const status = fallidos > 0 && enviados === 0 ? 502 : 200;
-  return json({ viajes: datos.viajes.length, ...cuenta }, status);
+  return json({ viajes: datos.viajes.length, ...cuenta, ...(avisos ? { avisos } : {}) }, status);
 }
