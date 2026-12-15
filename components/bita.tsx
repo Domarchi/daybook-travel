@@ -16,7 +16,7 @@
 // Capas: el botón (z-[25]) queda bajo el menú lateral del teléfono (z-30); el
 // panel (z-[40]) sobre la página y bajo los diálogos (z-100), así un viaje
 // abierto desde Bita aparece encima.
-import { ChevronRight, Paperclip, Send, X } from "lucide-react";
+import { ChevronRight, Paperclip, PanelRight, Send, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from "react";
 import { useApp } from "../app/store";
 import { lineasDeResumen, resumenDeBita, type LineaResumen } from "../lib/bita-resumen";
@@ -53,6 +53,8 @@ type Entrada = {
 };
 
 const MENSAJES_ENVIADOS = 12;
+const ANCHO_PARA_ACOPLAR = 1100;
+const CLAVE_ACOPLADO = "bita-acoplado";
 
 async function tokenDeSesion(): Promise<string | null> {
   try {
@@ -80,6 +82,41 @@ export default function Bita() {
   /** Qué se está esperando, para decirlo: una pregunta o la lectura de un documento. */
   const [leyendo, setLeyendo] = useState(false);
   const [error, setError] = useState("");
+  const [acoplado, setAcoplado] = useState(false);
+  const [pantallaAncha, setPantallaAncha] = useState(false);
+
+  // En escritorio el panel se puede acoplar al costado: la página se corre y deja de taparse. La elección se
+  // recuerda en este navegador; sin almacenamiento, el panel queda flotante.
+  useEffect(() => {
+    const consulta = window.matchMedia(`(min-width: ${ANCHO_PARA_ACOPLAR}px)`);
+    const alCambiar = () => setPantallaAncha(consulta.matches);
+    alCambiar();
+    try {
+      setAcoplado(window.localStorage.getItem(CLAVE_ACOPLADO) === "1");
+    } catch {
+      /* sin almacenamiento */
+    }
+    consulta.addEventListener("change", alCambiar);
+    return () => consulta.removeEventListener("change", alCambiar);
+  }, []);
+  const estaAcoplado = abierto && acoplado && pantallaAncha;
+  useEffect(() => {
+    if (!estaAcoplado) return;
+    document.documentElement.dataset.bitaAcoplado = "1";
+    return () => {
+      delete document.documentElement.dataset.bitaAcoplado;
+    };
+  }, [estaAcoplado]);
+  const alternarAcople = () => {
+    setAcoplado((actual) => {
+      try {
+        window.localStorage.setItem(CLAVE_ACOPLADO, actual ? "0" : "1");
+      } catch {
+        /* sin almacenamiento */
+      }
+      return !actual;
+    });
+  };
   const siguiente = useRef(1);
   const boton = useRef<HTMLButtonElement>(null);
   const campo = useRef<HTMLTextAreaElement>(null);
@@ -311,7 +348,11 @@ export default function Bita() {
       role="dialog"
       aria-label={`${NOMBRE_DE_BITA}, asistente de Daybook Travel`}
       onKeyDown={alTeclearPanel}
-      className="fixed right-6 bottom-6 z-[40] flex h-[min(720px,calc(100dvh-48px))] w-[min(440px,calc(100vw-32px))] flex-col overflow-hidden rounded-lg border border-line bg-surface text-foreground shadow-[0_24px_64px_rgb(17_18_15/0.28)] max-[760px]:inset-0 max-[760px]:h-dvh max-[760px]:w-full max-[760px]:rounded-none max-[760px]:border-0"
+      className={`fixed z-[40] flex flex-col overflow-hidden bg-surface text-foreground max-[760px]:inset-0 max-[760px]:h-dvh max-[760px]:w-full max-[760px]:rounded-none max-[760px]:border-0 ${
+        estaAcoplado
+          ? "top-0 right-0 bottom-0 h-dvh w-[var(--bita-ancho-acoplado)] border-l border-line"
+          : "right-6 bottom-6 h-[min(720px,calc(100dvh-48px))] w-[min(440px,calc(100vw-32px))] rounded-lg border border-line shadow-[0_24px_64px_rgb(17_18_15/0.28)]"
+      }`}
     >
       {/* Un div y no un <header>: aquí un header se lee como un segundo «banner» de la página. */}
       <div className="flex items-center justify-between gap-3 bg-[#1c1d1a] py-3 pr-2 pl-4 text-[#f3efe4] max-[760px]:pt-[max(12px,env(safe-area-inset-top))]">
@@ -322,6 +363,19 @@ export default function Bita() {
             <small className="block text-caption leading-[var(--db-leading-ui)] text-[#f3efe4]/70">Viajes, compras y costos</small>
           </div>
         </div>
+        <div className="flex flex-none items-center">
+        {pantallaAncha && (
+          <button
+            type="button"
+            onClick={alternarAcople}
+            aria-pressed={acoplado}
+            aria-label={acoplado ? `Soltar el chat con ${NOMBRE_DE_BITA}` : `Acoplar el chat con ${NOMBRE_DE_BITA} al costado`}
+            title={acoplado ? "Soltar el panel" : "Acoplar al costado"}
+            className="inline-flex size-11 items-center justify-center rounded-pill text-[#f3efe4]/80 outline-offset-0 focus-visible:outline-2 focus-visible:outline-[#f6d16f] raton:hover:bg-white/10 raton:hover:text-[#f3efe4]"
+          >
+            <PanelRight size={18} aria-hidden="true" />
+          </button>
+        )}
         <button
           ref={cerrar}
           type="button"
@@ -331,6 +385,7 @@ export default function Bita() {
         >
           <X size={18} />
         </button>
+        </div>
       </div>
 
       <div

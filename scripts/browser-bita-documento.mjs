@@ -261,6 +261,51 @@ async function telefono({ cdpPort, appUrl, supabase, carpeta }) {
   }
 }
 
+async function acoplado({ cdpPort, appUrl }) {
+  const { cdp, errores } = await conectar(cdpPort, { ancho: 1440, alto: 900, movil: false });
+  try {
+    await entrar(cdp, appUrl);
+    await waitUntil(cdp, `!!${BOTON_BITA}`, "el botón de Bita");
+    await clicReal(cdp, BOTON_BITA);
+    await waitUntil(cdp, `!!${PANEL}?.querySelector("textarea")`, "el panel con preguntas");
+    const medidas = () => cdp.evaluate(`(() => { const p = ${PANEL}.getBoundingClientRect(); const c = document.querySelector(".app-content").getBoundingClientRect(); return { panelIzq: p.left, panelAncho: p.width, panelAlto: p.height, panelArriba: p.top, contenidoDer: c.right, ancho: innerWidth, alto: innerHeight }; })()`);
+    let m = await medidas();
+    assert.ok(m.panelAlto < m.alto, "flotante: no ocupa todo el alto");
+    const ACOPLAR = `${PANEL}.querySelector('button[aria-label^="Acoplar el chat"]')`;
+    await clicReal(cdp, ACOPLAR);
+    await delay(350);
+    m = await medidas();
+    assert.equal(m.panelArriba, 0, "acoplado: pegado arriba");
+    assert.equal(m.panelAlto, m.alto, "acoplado: de arriba abajo");
+    assert.equal(m.panelAncho, 400, "acoplado: 400 px de ancho");
+    assert.ok(m.contenidoDer <= m.panelIzq + 1, `el contenido no queda bajo el panel (${m.contenidoDer} > ${m.panelIzq})`);
+    assert.equal(await cdp.evaluate(`${PANEL}.querySelector('button[aria-pressed="true"]')?.getAttribute("aria-label")`), "Soltar el chat con Bita");
+    await captura(cdp, "7-acoplado");
+    // Se recuerda: cerrar y abrir lo deja acoplado, y la página recupera su ancho al cerrar.
+    await clicReal(cdp, `${PANEL}.querySelector('button[aria-label^="Cerrar el chat"]')`);
+    await waitUntil(cdp, `!${PANEL}`, "el panel cerrado");
+    assert.equal(await cdp.evaluate(`document.documentElement.dataset.bitaAcoplado ?? null`), null, "cerrado: la página vuelve a su ancho");
+    await clicReal(cdp, BOTON_BITA);
+    await waitUntil(cdp, `!!${PANEL}?.querySelector("textarea")`, "el panel reabierto");
+    await delay(350);
+    assert.equal((await medidas()).panelAncho, 400, "reabierto: sigue acoplado");
+    // Soltarlo lo devuelve a la esquina.
+    await clicReal(cdp, `${PANEL}.querySelector('button[aria-label^="Soltar el chat"]')`);
+    await delay(350);
+    m = await medidas();
+    assert.ok(m.panelAlto < m.alto && m.panelAncho > 400, "soltado: vuelve a flotar");
+    // En una ventana angosta no se ofrece acoplar.
+    await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1000, height: 800, screenWidth: 1000, screenHeight: 800, deviceScaleFactor: 1, mobile: false });
+    await delay(350);
+    assert.equal(await cdp.evaluate(`!!${PANEL}.querySelector('button[aria-label*="al costado"], button[aria-label^="Soltar"]')`), false, "bajo 1100 px no hay botón de acoplar");
+    const reales = errores.filter((e) => !/status of (400|403|413|415|422)/.test(e));
+    assert.deepEqual(reales, [], "sin errores en la consola");
+    return "escritorio: acoplar al costado, recordarlo al reabrir, soltar, y sin botón en ventanas angostas";
+  } finally {
+    cdp.close();
+  }
+}
+
 async function principal() {
   const carpeta = await mkdtemp(join(tmpdir(), "bita-documento-"));
   const supabase = await crearSupabase();
@@ -277,7 +322,7 @@ async function principal() {
   globalThis.__travelBrowserStartTest = { nextEntrypoint: fileURLToPath(new URL("./browser-bita-next.mjs", import.meta.url)) };
   const { cdpPort, appUrl } = await startBrowser();
   const contexto = { cdpPort, appUrl, supabase, anthropic, carpeta };
-  for (const recorrido of [escritorio, telefono]) console.log(`✓ ${await recorrido(contexto)}`);
+  for (const recorrido of [escritorio, telefono, acoplado]) console.log(`✓ ${await recorrido(contexto)}`);
   supabase.cerrar();
   anthropic.cerrar();
 }
