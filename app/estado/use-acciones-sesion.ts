@@ -5,6 +5,7 @@
 
 import { FormEvent } from "react";
 import {
+  makeDemoBandeja,
   makeDemoDocuments,
   makeDemoDocumentTypes,
   makeDemoPeople,
@@ -26,6 +27,9 @@ export function useAccionesSesion(e: Entrada) {
     demo,
     runAction,
     setAccessStatus,
+    setBandeja,
+    setConfirmaciones,
+    setWhatsappDisponible,
     setCalendarMonth,
     setCalendarShift,
     setCostCategory,
@@ -65,7 +69,12 @@ export function useAccionesSesion(e: Entrada) {
     setDemo(true);
     setAccessStatus("allowed");
     setPeople(demoPeople);
-    setTrips(makeDemoTrips(demoPeople));
+    const viajesDeDemo = makeDemoTrips(demoPeople);
+    setTrips(viajesDeDemo);
+    const bot = makeDemoBandeja(viajesDeDemo);
+    setBandeja(bot.novedades);
+    setConfirmaciones(bot.confirmaciones);
+    setWhatsappDisponible(true);
     const tiposDeDemo = makeDemoDocumentTypes();
     setDocumentTypes(tiposDeDemo);
     setDocuments(makeDemoDocuments(demoPeople, tiposDeDemo));
@@ -92,6 +101,9 @@ export function useAccionesSesion(e: Entrada) {
     setAccessStatus("checking");
     setPeople([]);
     setTrips([]);
+    setBandeja([]);
+    setConfirmaciones([]);
+    setWhatsappDisponible(false);
     setView("Agenda");
   }
 

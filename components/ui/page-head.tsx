@@ -19,13 +19,14 @@ const TITULOS: Record<string, string> = {
   Personas: "Personas del proyecto",
   Costos: "Costos de la obra",
   Actividad: "Actividad reciente",
+  WhatsApp: "WhatsApp de los trabajadores",
   Accesos: "Accesos",
   Viajes: "Viajes y solicitudes",
   Configuración: "Configuración",
 };
 
 // Las pantallas donde no se crea nada desde el encabezado.
-const SIN_BOTON = new Set(["Costos", "Accesos", "Actividad", "Configuración"]);
+const SIN_BOTON = new Set(["Costos", "Accesos", "Actividad", "WhatsApp", "Configuración"]);
 
 /**
  * Con `cargando` (la primera carga, mientras se comprueba el acceso) el botón

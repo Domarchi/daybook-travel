@@ -14,6 +14,8 @@ import type { Sesion } from "./use-sesion";
 import { avisoDeError } from "@/lib/avisos";
 import { esSinConexion, mensajeDeCarga } from "@/lib/errores";
 import { MS_DE_LA_CASCADA } from "@/components/ui/cascada";
+import { leerNovedad, type Confirmacion, type Novedad } from "@/lib/bandeja";
+import { avisarDespacho, habilitarDespacho } from "@/lib/whatsapp-despacho-cliente";
 
 type Entrada = Avisos & Sesion;
 
@@ -30,6 +32,12 @@ export function useDatos(e: Entrada) {
   const [trips, setTrips] = useState<Trip[]>([]);
   const [documentTypes, setDocumentTypes] = useState<TipoDeDocumento[]>([]);
   const [documents, setDocuments] = useState<DocumentoDePersona[]>([]);
+  // El bot de WhatsApp (migración 017): lo que avisaron los trabajadores y sus
+  // confirmaciones. Sin la 017 aplicada, `whatsappDisponible` queda en false y
+  // la pantalla no muestra nada de esto.
+  const [bandeja, setBandeja] = useState<Novedad[]>([]);
+  const [confirmaciones, setConfirmaciones] = useState<Confirmacion[]>([]);
+  const [whatsappDisponible, setWhatsappDisponible] = useState(false);
 
   const [loading, setLoading] = useState(false);
   // Si la última carga fallida fue por falta de señal o porque el servidor
@@ -66,7 +74,17 @@ export function useDatos(e: Entrada) {
     }
   }
 
+  /**
+   * Recargar después de guardar: además de traer los datos, avisa al servidor
+   * que revise la cola de avisos de WhatsApp (lib/whatsapp-despacho-cliente.ts).
+   * La carga inicial y la de cada minuto no avisan: no guardaron nada.
+   */
   async function reload() {
+    avisarDespacho();
+    await cargar();
+  }
+
+  async function cargar() {
     setLoading(true);
     setAccessStatus((current) =>
       current === "allowed" ? current : "checking",
@@ -101,7 +119,27 @@ export function useDatos(e: Entrada) {
           return null;
         }
       })();
-      const [peopleRows, tripRows, ajustes, documentos, admin] = await Promise.all([
+      const whatsapp = (async () => {
+        // Si las tablas todavía no existen (la migración 017 sin aplicar), no hay bandeja.
+        try {
+          const [novedades, confirmadas] = await Promise.all([
+            db().from("worker_reports").select("*").order("created_at", { ascending: false }).limit(300),
+            db()
+              .from("trip_confirmations")
+              .select("trip_id,created_at,snapshot")
+              .order("created_at", { ascending: false })
+              .limit(2000),
+          ]);
+          if (novedades.error || confirmadas.error) return null;
+          return {
+            novedades: (novedades.data ?? []).map((fila) => leerNovedad(fila as Record<string, unknown>)),
+            confirmaciones: (confirmadas.data ?? []) as Confirmacion[],
+          };
+        } catch {
+          return null;
+        }
+      })();
+      const [peopleRows, tripRows, ajustes, documentos, admin, delBot] = await Promise.all([
         allRows("people"),
         allRows("trips"),
         // Si la tabla todavia no existe, se sigue con la ventana por omision en
@@ -111,6 +149,7 @@ export function useDatos(e: Entrada) {
         // El rol decide si aparece "Accesos". Si la función todavía no existe en
         // la base (la migración 009 sin aplicar) simplemente no se es administrador.
         db().rpc("is_admin"),
+        whatsapp,
       ]);
       setPeople(
         (peopleRows as unknown as Person[]).sort((a, b) =>
@@ -130,6 +169,10 @@ export function useDatos(e: Entrada) {
       setDocumentTypes(documentos?.tipos ?? []);
       setDocuments((documentos?.filas ?? []) as unknown as DocumentoDePersona[]);
       setIsAdmin(!admin.error && admin.data === true);
+      setBandeja(delBot?.novedades ?? []);
+      setConfirmaciones(delBot?.confirmaciones ?? []);
+      setWhatsappDisponible(Boolean(delBot));
+      habilitarDespacho(Boolean(delBot));
       if (!primeraCargaHecha.current) {
         primeraCargaHecha.current = true;
         setFilasEnCascada(true);
@@ -145,7 +188,7 @@ export function useDatos(e: Entrada) {
   }
 
   useEffect(() => {
-    if (email && !demo) void reload();
+    if (email && !demo) void cargar();
   }, [email, demo]);
 
   // Cada minuto, solo con la pestaña a la vista: en segundo plano no hay quién
@@ -156,12 +199,12 @@ export function useDatos(e: Entrada) {
     let pendiente = false;
     const timer = setInterval(() => {
       if (document.hidden) pendiente = true;
-      else void reload();
+      else void cargar();
     }, 60_000);
     const alVolver = () => {
       if (document.hidden || !pendiente) return;
       pendiente = false;
-      void reload();
+      void cargar();
     };
     document.addEventListener("visibilitychange", alVolver);
     return () => {
@@ -174,6 +217,12 @@ export function useDatos(e: Entrada) {
   // los datos), "Accesos" deja de existir y no se puede quedar la pantalla abierta.
   useEffect(() => {
     if (!email || demo) setIsAdmin(false);
+    if (!email && !demo) {
+      setBandeja([]);
+      setConfirmaciones([]);
+      setWhatsappDisponible(false);
+      habilitarDespacho(false);
+    }
   }, [email, demo]);
 
   return {
@@ -196,6 +245,12 @@ export function useDatos(e: Entrada) {
     setPurchaseWindow,
     allRows,
     reload,
+    bandeja,
+    setBandeja,
+    confirmaciones,
+    setConfirmaciones,
+    whatsappDisponible,
+    setWhatsappDisponible,
     filasEnCascada,
   };
 }

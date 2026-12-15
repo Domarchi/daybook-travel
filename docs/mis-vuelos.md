@@ -5,6 +5,7 @@ Un espacio para que cada trabajador vea **solo sus propios vuelos** desde el tel
 - Pantalla: `/mis-vuelos` (`components/mis-vuelos-view.tsx`), aparte de la de la coordinación: sin su store ni su sesión.
 - Base: `supabase/016_mis_vuelos.sql`, aplicada en RELEVO el 23-nov-2026 como `travel_016_mis_vuelos` (con aprobación del dueño). Después se comprobó en producción que `anon` no lee ninguna tabla, que solo puede llamar a `worker_sign_in`, `worker_trips`, `worker_sign_out` y `worker_calendar`, y que `worker_reminder_data` es solo de `service_role`.
 - Ficha: RUT, teléfono y correo (opcionales) y la sección «Mis vuelos» (`components/acceso-mis-vuelos.tsx`).
+- Bot de WhatsApp de dos vías (diciembre de 2026): el trabajador confirma, avisa cambios y manda su pasaje respondiendo a los avisos. Ver [whatsapp-bot.md](whatsapp-bot.md).
 - Entrega en bloque (30-nov-2026): Personas → Más → «Códigos de Mis vuelos» (`components/codes-dialog.tsx`, cuentas en `lib/entrega-codigos.ts`). Ver abajo.
 
 ## Decisiones

@@ -27,6 +27,7 @@ export default function YearDayDetail({
   onAdd,
   onClose,
   onTrip,
+  confirmados,
 }: {
   detailRef: RefObject<HTMLElement | null>;
   /** El día en palabras, "lunes 16 de noviembre de 2026". */
@@ -38,6 +39,8 @@ export default function YearDayDetail({
   onAdd: () => void;
   onClose: () => void;
   onTrip: (id: string) => void;
+  /** Los viajes que el trabajador confirmó por WhatsApp. */
+  confirmados?: ReadonlyMap<string, unknown>;
 }) {
   return (
   <section
@@ -150,6 +153,11 @@ export default function YearDayDetail({
               <StatusPill
                 status={trip.status}
               />
+              {confirmados?.has(trip.id) && (
+                <small className="text-overline font-bold text-success" data-confirmado>
+                  Confirmado
+                </small>
+              )}
               </span>
               <ChevronRight
                 className="col-start-3 row-start-1 self-center text-muted"

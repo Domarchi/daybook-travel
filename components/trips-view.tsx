@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 
 import EmptyState from "@/components/ui/empty-state";
 import { DibujoAvionEnLosa } from "@/components/avion/vacios";
-import { ArrowDownLeft, ArrowUpRight, ChevronRight, ClipboardList, Clock, RefreshCw, Search, SlidersHorizontal, TriangleAlert, X } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Check, ChevronRight, ClipboardList, Clock, RefreshCw, Search, SlidersHorizontal, TriangleAlert, X } from "lucide-react";
 import { formatDate, localDate } from "../lib/format";
 import { TRIP_STATUSES as statuses } from "../lib/types";
 import { diasParaVolar } from "../lib/purchase";
@@ -84,6 +84,7 @@ export default function TripsView() {
     trips,
     visibleTrips,
     filasEnCascada,
+    confirmados,
   } = useApp();
 
   // La cuenta que muestra la barra. Mientras se cierra, el número real ya es 0
@@ -517,6 +518,13 @@ export default function TripsView() {
                     {/* Un solo bloque: en tarjeta la celda es una fila con su título a la izquierda. */}
                     <div className="grid justify-items-start max-[760px]:justify-items-end">
                     <StatusPill status={trip.status} />
+                    {/* Confirmó por WhatsApp y el viaje sigue como estaba (lib/bandeja.ts). */}
+                    {confirmados.has(trip.id) && (
+                      <small className="mt-1 flex items-center gap-1 text-overline font-bold whitespace-nowrap text-success" data-confirmado>
+                        <Check size={13} aria-hidden="true" />
+                        Confirmado por el trabajador
+                      </small>
+                    )}
                     {(() => {
                       // Cuánto lleva esperando a la agencia; desde 3 días se destaca.
                       const dias = diasEsperando(trip, localDate());
