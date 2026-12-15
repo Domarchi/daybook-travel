@@ -5,6 +5,7 @@
 // cambió dónde viven. Lo que usan de los otros hooks lo reciben en `e`.
 
 import { useMemo } from "react";
+import { confirmacionesVigentes } from "../../lib/bandeja";
 import {
   cobertura,
   porMes,
@@ -101,6 +102,10 @@ export function useDerivados(e: Entrada) {
     () => viajesARevisar(trips, people, localDate()),
     [trips, people],
   );
+
+  // Los viajes que el trabajador confirmó por WhatsApp y siguen como estaban
+  // cuando confirmó (lib/bandeja.ts). Si el viaje cambió, ya no cuentan.
+  const confirmados = useMemo(() => confirmacionesVigentes(e.trips, e.confirmaciones), [e.trips, e.confirmaciones]);
 
   const visibleTrips = useMemo(() => {
     const needle = normalize(query);
@@ -249,6 +254,7 @@ export function useDerivados(e: Entrada) {
   );
 
   return {
+    confirmados,
     peopleById,
     personName,
     activePeople,

@@ -18,6 +18,7 @@ import RutaGuardada from "@/components/avion/ruta-guardada";
 import { EsqueletoDeAgenda, EsqueletoDePersonas, EsqueletoDeViajes } from "@/components/ui/esqueleto";
 import SideNav from "@/components/side-nav";
 import TripsView from "@/components/trips-view";
+import WhatsappView from "@/components/whatsapp-view";
 import { useApp } from "../app/store";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +42,7 @@ export default function Workspace() {
     demo,
     accessStatus,
     isAdmin,
+    whatsappDisponible,
     people,
     trips,
     view,
@@ -172,6 +174,8 @@ export default function Workspace() {
                   <CostsView />
                 ) : view === "Actividad" ? (
                   <ActivityView />
+                ) : view === "WhatsApp" && whatsappDisponible ? (
+                  <WhatsappView />
                 ) : view === "Accesos" && isAdmin ? (
                   <MembersView />
                 ) : (

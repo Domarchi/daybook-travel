@@ -62,6 +62,8 @@ type CalendarProps = {
   onMonthChange: (month: string) => void;
   shift: string;
   onShiftChange: (shift: string) => void;
+  /** Los viajes que el trabajador confirmó por WhatsApp (lib/bandeja.ts). */
+  confirmados?: ReadonlyMap<string, unknown>;
 };
 
 const weekdays = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
@@ -99,6 +101,7 @@ export default function YearView({
   onMonthChange,
   shift,
   onShiftChange,
+  confirmados,
 }: CalendarProps) {
   const detailRef = useRef<HTMLElement>(null);
   const calendarRef = useRef<HTMLDivElement>(null);
@@ -711,6 +714,7 @@ export default function YearView({
             requestDayFocus(selected);
           }}
           onTrip={onTrip}
+          confirmados={confirmados}
         />
       ) : (
         <p className="border-t border-line px-[22px] py-[13px] text-center text-caption text-muted">

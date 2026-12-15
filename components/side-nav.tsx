@@ -6,6 +6,7 @@ import {
   Coins,
   History,
   Contrast,
+  MessageCircle,
   Moon,
   Plane,
   Settings,
@@ -35,6 +36,8 @@ const OPERACION: Destino[] = [
   { label: "Costos", icon: Coins },
 ];
 const ACTIVIDAD: Destino = { label: "Actividad", icon: History };
+// La bandeja del bot de WhatsApp: solo existe con la migración 017 aplicada (o en la demostración).
+const WHATSAPP: Destino = { label: "WhatsApp", icon: MessageCircle };
 const ACCESOS: Destino = { label: "Accesos", icon: ShieldCheck };
 const CONFIGURACION: Destino = { label: "Configuración", icon: Settings };
 
@@ -58,6 +61,8 @@ export default function SideNav() {
     isAdmin,
     accessStatus,
     novedades,
+    whatsappDisponible,
+    pendientesWa,
   } = useApp();
 
   const telefono = useMedia(CONSULTA_TELEFONO);
@@ -98,7 +103,7 @@ export default function SideNav() {
   const quien = nombreDeLaCuenta(cuenta);
   // Actividad es de todos y va con la operación. El segundo grupo se llama
   // «Administración» solo si trae Accesos; a un miembro le queda su cuenta.
-  const operacion = [...OPERACION, ACTIVIDAD];
+  const operacion = whatsappDisponible ? [...OPERACION, WHATSAPP, ACTIVIDAD] : [...OPERACION, ACTIVIDAD];
   const administra = isAdmin && !demo;
   const segundoGrupo = administra ? [ACCESOS, CONFIGURACION] : [CONFIGURACION];
 
@@ -120,6 +125,13 @@ export default function SideNav() {
         <span className="db-rail-link__label">{label}</span>
         {/* Cambios de otras personas desde la última visita (lib/novedades.ts).
             Cuenta, no pide atención: va en la pastilla gris. */}
+        {/* Lo que espera revisión en la bandeja de WhatsApp: se cuenta aunque la vista esté abierta. */}
+        {label === "WhatsApp" && pendientesWa > 0 && (
+          <span className="db-rail-count" data-pendientes-wa>
+            <span aria-hidden="true">{cifraDeNovedades(pendientesWa)}</span>
+            <span className="sr-only">{`, ${pendientesWa} ${pendientesWa === 1 ? "pendiente" : "pendientes"}`}</span>
+          </span>
+        )}
         {label === "Actividad" && novedades > 0 && !actual && (
           <span className="db-rail-count" data-novedades>
             <span aria-hidden="true">{cifraDeNovedades(novedades)}</span>

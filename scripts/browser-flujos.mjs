@@ -4,8 +4,8 @@
 // cerrar en bloque los viajes pasados sin reserva, los viajes para revisar, la
 // reserva en bloque, que lo escrito en un diálogo no se pierda sin preguntar y
 // el motivo que se anota solo al registrar un dato que faltaba, el orden de
-// las pantallas en el teléfono y Mis vuelos (la ficha y la pantalla del
-// trabajador).
+// las pantallas en el teléfono, Mis vuelos (la ficha y la pantalla del
+// trabajador) y la bandeja del bot de WhatsApp.
 //
 // Hasta ahora el CI probaba en navegador solo la entrada y la recuperación de
 // clave; el resto se comprobaba a mano. Esto no reemplaza las pruebas de
@@ -794,9 +794,63 @@ async function misVuelos(cdpPort, appUrl) {
   }
 }
 
+// El bot de WhatsApp (demostración): la persona 1 confirmó su viaje emitido y
+// mandó dos novedades. Viajes marca el confirmado; la bandeja cuenta lo
+// pendiente en la barra, aplica los datos del pasaje al viaje (con su motivo)
+// y descarta la otra con una nota. Lo que pasa en Meta y en la base se prueba
+// en lib/whatsapp-*.test.ts.
+async function whatsapp(cdpPort, appUrl) {
+  const { cdp, lista } = await abrirDemo(cdpPort, appUrl);
+  const pendientes = `document.querySelectorAll("main [data-novedad]").length`;
+  const cifra = `(document.querySelector("aside [data-pendientes-wa] [aria-hidden]")?.textContent ?? "")`;
+  try {
+    await ir(cdp, "Viajes");
+    await waitUntil(cdp, `document.querySelectorAll("main [data-confirmado]").length === 1`, "el viaje confirmado por el trabajador");
+    assert.match(await cdp.evaluate(`document.querySelector("main [data-confirmado]").textContent`), /Confirmado por el trabajador/);
+    assert.equal(await cdp.evaluate(`document.querySelector("main").textContent.includes("DEMO02")`), false);
+
+    await ir(cdp, "WhatsApp");
+    await waitUntil(cdp, `${pendientes} === 2`, "las dos novedades pendientes");
+    assert.equal(await cdp.evaluate(cifra), "2", "la barra cuenta las pendientes");
+    assert.match(await cdp.evaluate(`document.querySelector("main h1")?.textContent ?? ""`), /WhatsApp de los trabajadores/);
+    // La propuesta se ve antes de aplicar: reserva, vuelo, hora y el estado.
+    const tarjeta = `document.querySelector("main [data-novedad=datos_pasaje]")`;
+    const propuesta = await cdp.evaluate(`${tarjeta}.querySelector("[aria-label='Cambio propuesto']").textContent`);
+    for (const parte of ["Reserva", "DEMO02", "Vuelo", "LA 345", "Hora", "07:45", "Emitido"]) assert.ok(propuesta.includes(parte), `la propuesta dice ${parte}`);
+
+    await cdp.evaluate(`window.__clic("Aplicar al viaje", ${tarjeta})`);
+    await waitUntil(cdp, `window.__aviso() === "Novedad aplicada: el viaje quedó actualizado."`, "el aviso de novedad aplicada");
+    await waitUntil(cdp, `${pendientes} === 1 && ${cifra} === "1"`, "una pendiente menos, también en la barra");
+
+    // El viaje quedó con la reserva y el motivo que dice de dónde vino.
+    await ir(cdp, "Viajes");
+    await waitUntil(cdp, `document.querySelector("main").textContent.includes("DEMO02")`, "la reserva en el viaje");
+
+    // Descartar pide una nota.
+    await ir(cdp, "WhatsApp");
+    await waitUntil(cdp, `${pendientes} === 1`, "la bandeja de nuevo");
+    const otra = `document.querySelector("main [data-novedad=otra_fecha]")`;
+    await cdp.evaluate(`window.__clic("Descartar…", ${otra})`);
+    await waitUntil(cdp, `!!${otra}.querySelector("form input")`, "el campo de la nota");
+    assert.equal(await cdp.evaluate(`window.__boton("Descartar", ${otra}.querySelector("form")).disabled`), true, "sin nota no se descarta");
+    await cdp.evaluate(`window.__valor("main [data-novedad=otra_fecha] form input", "Ya se cambió por teléfono.")`);
+    await cdp.evaluate(`window.__clic("Descartar", ${otra}.querySelector("form"))`);
+    await waitUntil(cdp, `${pendientes} === 0 && !document.querySelector("aside [data-pendientes-wa]")`, "sin pendientes");
+    assert.ok(await cdp.evaluate(`document.querySelector("main").textContent.includes("Sin novedades pendientes")`));
+    await cdp.evaluate(`window.__clic("Ver resueltas (3)", document.querySelector("main"))`);
+    await waitUntil(cdp, `${pendientes} === 3`, "las tres resueltas");
+    assert.ok(await cdp.evaluate(`document.querySelector("main").textContent.includes("Ya se cambió por teléfono.")`));
+
+    assert.deepEqual(lista, [], "sin errores en la consola");
+    return "WhatsApp: confirmado en Viajes, bandeja con cifra en la barra, aplicar los datos del pasaje y descartar con nota";
+  } finally {
+    cdp.close();
+  }
+}
+
 async function main() {
   const { cdpPort, appUrl } = await startBrowser();
-  for (const escenario of [planificarYSolicitar, cerrarEnBloque, revisarYReservar, campamento, misVuelos, bita, noPerderLoEscrito, motivoYAnticipacion, telefono]) {
+  for (const escenario of [planificarYSolicitar, cerrarEnBloque, revisarYReservar, campamento, misVuelos, whatsapp, bita, noPerderLoEscrito, motivoYAnticipacion, telefono]) {
     console.log(`✓ ${await escenario(cdpPort, appUrl)}`);
   }
 }

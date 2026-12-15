@@ -33,6 +33,7 @@ export default function AgendaPanel() {
     setCalendarShift,
     trips,
     people,
+    confirmados,
   } = useApp();
 
   return (
@@ -70,6 +71,7 @@ export default function AgendaPanel() {
           openTrip(trips.find((trip) => trip.id === id) ?? null)
         }
         onAdd={(date) => openTrip(null, date)}
+        confirmados={confirmados}
       />
     </AgendaView>
   );

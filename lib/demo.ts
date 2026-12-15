@@ -6,6 +6,7 @@ import { movimientos } from "./cycles.ts";
 import { localDate, nextWeekday } from "./format.ts";
 import type { DocumentoDePersona, TipoDeDocumento } from "./accreditation.ts";
 import type { Person, Trip } from "./types.ts";
+import type { Confirmacion, Novedad } from "./bandeja.ts";
 
 export function makeDemoPeople(): Person[] {
   const firstMonday = nextWeekday(localDate(), 1);
@@ -156,4 +157,76 @@ export function makeDemoDocuments(
     { person_id: people[2].id, type_id: cedula.id, expires_on: lejos },
     { person_id: people[2].id, type_id: medico.id, expires_on: lejos },
   ];
+}
+
+// El bot de WhatsApp en la demostración: la persona 1 (la que tiene teléfono)
+// confirmó su viaje emitido y mandó dos novedades que esperan revisión; una
+// tercera ya se descartó. Así la bandeja y la pastilla «Confirmado» se ven sin
+// Supabase ni Meta.
+export function makeDemoBandeja(trips: Trip[]): { novedades: Novedad[]; confirmaciones: Confirmacion[] } {
+  const ahora = Date.now();
+  const hace = (horas: number) => new Date(ahora - horas * 3_600_000).toISOString();
+  const dePersona1 = trips.filter((trip) => trip.person_id === "p1");
+  const solicitado = dePersona1.find((trip) => trip.status === "Solicitado");
+  const emitido = dePersona1.find((trip) => trip.status === "Emitido");
+  const planificado = dePersona1.find((trip) => trip.status === "Planificado" && trip.direction === "SUBIDA");
+  const novedades: Novedad[] = [];
+  if (planificado) {
+    novedades.push({
+      id: "wa-otra-fecha",
+      person_id: "p1",
+      trip_id: planificado.id,
+      kind: "otra_fecha",
+      text: "Me cambiaron el turno, subo un día después.",
+      proposal: { fecha: addDays(planificado.date, 1), resumen: "Sube un día después porque le cambiaron el turno." },
+      media: [],
+      status: "pendiente",
+      resolution_note: "",
+      reviewed_at: null,
+      created_at: hace(5),
+    });
+  }
+  if (solicitado) {
+    novedades.push({
+      id: "wa-pasaje",
+      person_id: "p1",
+      trip_id: solicitado.id,
+      kind: "datos_pasaje",
+      text: "Código DEMO02, vuelo LA 345 a las 7:45",
+      proposal: { reserva: "DEMO02", vuelo: "LA 345", hora: "07:45", resumen: "Mandó el código, el vuelo y la hora de su pasaje." },
+      media: [],
+      status: "pendiente",
+      resolution_note: "",
+      reviewed_at: null,
+      created_at: hace(2),
+    });
+  }
+  novedades.push({
+    id: "wa-descartada",
+    person_id: "p1",
+    trip_id: null,
+    kind: "problema",
+    text: "¿Me pueden dar asiento en la ventana?",
+    proposal: {},
+    media: [],
+    status: "descartada",
+    resolution_note: "Lo elige el trabajador al hacer el check-in.",
+    reviewed_at: hace(20),
+    created_at: hace(26),
+  });
+  const confirmaciones: Confirmacion[] = emitido
+    ? [
+        {
+          trip_id: emitido.id,
+          created_at: hace(30),
+          snapshot: {
+            fecha: emitido.date,
+            hora: emitido.requested_time ? emitido.requested_time.slice(0, 5) : null,
+            vuelo: emitido.flight.trim().toUpperCase(),
+            reserva: emitido.pnr.trim().toUpperCase(),
+          },
+        },
+      ]
+    : [];
+  return { novedades, confirmaciones };
 }

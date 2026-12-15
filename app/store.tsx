@@ -20,6 +20,7 @@ import { useAccionesGenerar } from "./estado/use-acciones-generar";
 import { useAccionesDocumento } from "./estado/use-acciones-documento";
 import { useManifiesto } from "./estado/use-manifiesto";
 import { useNovedades } from "./estado/use-novedades";
+import { useAccionesWhatsapp } from "./estado/use-acciones-whatsapp";
 
 function useStoreValue() {
   const tema = useTema();
@@ -37,8 +38,9 @@ function useStoreValue() {
   const acciones_documento = useAccionesDocumento({ ...datos });
   const manifiesto = useManifiesto({ ...avisos, ...sesion, ...datos, ...navegacion, ...dialogos, ...derivados, ...acreditacion });
   const novedades = useNovedades({ ...sesion, ...datos, ...navegacion });
+  const acciones_whatsapp = useAccionesWhatsapp({ ...avisos, ...sesion, ...datos });
 
-  return { ...tema, ...avisos, ...sesion, ...datos, ...navegacion, ...dialogos, ...derivados, ...acreditacion, ...acciones_sesion, ...acciones_viajes, ...acciones_personas, ...acciones_generar, ...acciones_documento, ...manifiesto, ...novedades };
+  return { ...tema, ...avisos, ...sesion, ...datos, ...navegacion, ...dialogos, ...derivados, ...acreditacion, ...acciones_sesion, ...acciones_viajes, ...acciones_personas, ...acciones_generar, ...acciones_documento, ...manifiesto, ...novedades, ...acciones_whatsapp };
 }
 
 type Store = ReturnType<typeof useStoreValue>;

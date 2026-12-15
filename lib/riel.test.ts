@@ -15,13 +15,15 @@ test("la lista del riel usa las clases comunes, en dos grupos, con Configuració
   // Actividad va con la operación. El segundo grupo se llama «Administración»
   // solo si trae Accesos; a un miembro le queda «Cuenta», con Configuración.
   assert.match(nav, /<p className="db-rail-section">Operación<\/p>[\s\S]*<p className="db-rail-section">\{administra \? "Administración" : "Cuenta"\}<\/p>/);
-  assert.match(nav, /const operacion = \[\.\.\.OPERACION, ACTIVIDAD\];/);
+  // WhatsApp (la bandeja del bot) va antes de Actividad, solo si la base tiene la 017.
+  assert.match(nav, /const operacion = whatsappDisponible \? \[\.\.\.OPERACION, WHATSAPP, ACTIVIDAD\] : \[\.\.\.OPERACION, ACTIVIDAD\];/);
   assert.match(nav, /const administra = isAdmin && !demo;/);
   assert.match(nav, /const segundoGrupo = administra \? \[ACCESOS, CONFIGURACION\] : \[CONFIGURACION\];/);
   assert.match(nav, /className="db-rail-link"\s*aria-current=\{actual \? "page" : undefined\}/);
   assert.match(nav, /<span className="db-rail-link__label">\{label\}<\/span>/);
   // Las novedades cuentan, no piden atención: pastilla gris, sin --alert.
   assert.match(nav, /<span className="db-rail-count" data-novedades>/);
+  assert.match(nav, /<span className="db-rail-count" data-pendientes-wa>/);
   assert.doesNotMatch(nav, /db-rail-count--alert/);
 });
 
