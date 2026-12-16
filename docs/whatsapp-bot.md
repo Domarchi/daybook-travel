@@ -75,7 +75,7 @@ Los viajes le llegan como V1, V2… con fecha, sentido, ruta, hora y si tiene pa
 
 ## La base: migración 017
 
-`supabase/017_bot_whatsapp.sql`. **No está aplicada en producción.** Se aplica solo con el sí del dueño y se registra como `travel_017_bot_whatsapp`.
+`supabase/017_bot_whatsapp.sql`. Aplicada en producción el 16-dic-2026 como `travel_017_bot_whatsapp`.
 
 | Tabla | Qué guarda | Quién lee |
 | --- | --- | --- |
@@ -248,9 +248,7 @@ Ejemplos para Meta:
    - `WHATSAPP_TEMPLATE_EMITIDO`, `WHATSAPP_TEMPLATE_CAMBIADO` y `WHATSAPP_TEMPLATE_ANULADO`;
    - al aprobarse la plantilla nueva del recordatorio, cambiar `WHATSAPP_TEMPLATE` a `recordatorio_vuelo_v2` y poner `WHATSAPP_TEMPLATE_BOTONES=1`.
    - Después, redesplegar.
-7. **Dar el sí para aplicar la 017** en RELEVO. Hasta entonces:
-   - la pantalla no muestra la bandeja;
-   - el webhook recibe, pero no puede guardar nada, así que no responde.
+7. ~~Dar el sí para aplicar la 017~~ en RELEVO. **Hecho el 16-dic-2026.**
 8. **Probar:**
    - escribirle «hola» al número desde un destinatario verificado: tiene que llegar el menú;
    - correr `?simular=1` en el cron de recordatorios.
