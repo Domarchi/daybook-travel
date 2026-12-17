@@ -64,6 +64,7 @@ const PUBLIC_SURFACE_FILES = [
   "components/workspace.tsx",
   "components/side-nav.tsx",
   "components/manifest-dialog.tsx",
+  "app/privacidad/page.tsx",
   "lib/brand.ts",
   "lib/manifest-pdf.ts",
   "README.md",
