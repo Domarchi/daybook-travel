@@ -242,6 +242,7 @@ Ejemplos para Meta:
    - URL de devolución de llamada: `https://relevo-chi.vercel.app/api/whatsapp/webhook`;
    - token de verificación: el mismo valor de `WHATSAPP_VERIFY_TOKEN`;
    - suscribirse al campo **messages**.
+   - **Publicar la app** (Publicar, en el panel de la app). Mientras esté «Sin publicar», Meta solo manda al webhook las pruebas del panel, nunca los mensajes reales. Para publicar pide una URL de política de privacidad: es `https://relevo-chi.vercel.app/privacidad` (`app/privacidad/page.tsx`). Si cambia lo que el bot guarda o a quién se lo manda, se actualiza esa página.
 6. **En Vercel** (Production, como Secret):
    - `WHATSAPP_APP_SECRET`;
    - `WHATSAPP_VERIFY_TOKEN`;
