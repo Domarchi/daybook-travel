@@ -281,6 +281,12 @@ async function acoplado({ cdpPort, appUrl }) {
     assert.ok(m.contenidoDer <= m.panelIzq + 1, `el contenido no queda bajo el panel (${m.contenidoDer} > ${m.panelIzq})`);
     assert.equal(await cdp.evaluate(`${PANEL}.querySelector('button[aria-pressed="true"]')?.getAttribute("aria-label")`), "Soltar el chat con Bita");
     await captura(cdp, "7-acoplado");
+    // Las preguntas sugeridas siguen a la pantalla: con el panel acoplado el menú queda a mano.
+    const sugiere = (pregunta) => `[...${PANEL}.querySelectorAll("button")].some((b) => b.textContent.trim() === ${JSON.stringify(pregunta)})`;
+    assert.equal(await cdp.evaluate(sugiere("¿Quién sube esta semana?")), true, "en Agenda, las preguntas generales");
+    await clicReal(cdp, `[...document.querySelectorAll("button")].find((b) => !b.closest('[role="dialog"]') && b.textContent.trim() === "Costos")`);
+    await waitUntil(cdp, sugiere("¿En qué rutas se gasta más?"), "las preguntas de Costos");
+    await captura(cdp, "8-acoplado-costos");
     // Se recuerda: cerrar y abrir lo deja acoplado, y la página recupera su ancho al cerrar.
     await clicReal(cdp, `${PANEL}.querySelector('button[aria-label^="Cerrar el chat"]')`);
     await waitUntil(cdp, `!${PANEL}`, "el panel cerrado");

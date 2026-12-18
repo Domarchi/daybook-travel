@@ -24,10 +24,10 @@ import {
   ACEPTA_ARCHIVOS,
   MAX_ARCHIVO_PANTALLA,
   NOMBRE_DE_BITA,
-  PREGUNTAS_SUGERIDAS,
   esRespuestaChat,
   esRespuestaDocumento,
   horaEnChile,
+  preguntasSugeridas,
   presentacion,
   problemaDeArchivo,
   textoDeHistorial,
@@ -70,7 +70,7 @@ async function leerJson(respuesta: Response): Promise<unknown> {
 }
 
 export default function Bita() {
-  const { demo, people, trips, documentTypes, documents, purchaseWindow, navigate, showPurchaseQueue, openTrip, crearViajesDeDocumento, reload } = useApp();
+  const { demo, view, people, trips, documentTypes, documents, purchaseWindow, navigate, showPurchaseQueue, openTrip, crearViajesDeDocumento, reload } = useApp();
   const [disponible, setDisponible] = useState(false);
   // Encendida pero sin llave de Anthropic: solo el resumen, como en la demostración.
   const [conPreguntas, setConPreguntas] = useState(false);
@@ -424,7 +424,7 @@ export default function Bita() {
               <div>
                 <h3 className={etiqueta}>Pregúntale</h3>
                 <div className="flex flex-wrap gap-2">
-                  {PREGUNTAS_SUGERIDAS.map((pregunta) => (
+                  {preguntasSugeridas(view).map((pregunta) => (
                     <button
                       key={pregunta}
                       type="button"
