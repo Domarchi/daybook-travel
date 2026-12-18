@@ -981,3 +981,7 @@ small {
 body:has([data-bita-boton]) main {
   padding-bottom: 96px;
 }
+
+/* Bita acoplada (escritorio): el panel ocupa una columna a la derecha y el contenido se corre para no quedar debajo. */
+:root { --bita-ancho-acoplado: 400px; }
+html[data-bita-acoplado] .app-content { margin-right: var(--bita-ancho-acoplado); }

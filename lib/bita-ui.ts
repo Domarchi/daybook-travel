@@ -3,11 +3,22 @@
 
 export const NOMBRE_DE_BITA = "Bita";
 
-export const PREGUNTAS_SUGERIDAS = [
-  "¿Quién sube esta semana?",
-  "¿Qué hay que comprar ahora?",
-  "¿Cuánto llevamos gastado este mes?",
-] as const;
+// Tres preguntas según la pantalla abierta, todas contestables con las herramientas de lib/bita-herramientas.
+const SUBEN = "¿Quién sube esta semana?";
+const COMPRAR = "¿Qué hay que comprar ahora?";
+const GASTO = "¿Cuánto llevamos gastado este mes?";
+const DOCUMENTOS = "¿Quién viaja con documentos pendientes o vencidos?";
+
+const PREGUNTAS_GENERALES = [SUBEN, COMPRAR, GASTO];
+const PREGUNTAS_POR_PANTALLA: Record<string, readonly string[]> = {
+  Viajes: [COMPRAR, SUBEN, DOCUMENTOS],
+  Personas: [DOCUMENTOS, SUBEN, "¿Quién baja esta semana?"],
+  Costos: [GASTO, "¿En qué rutas se gasta más?", "¿Cuántos viajes tienen monto registrado?"],
+};
+
+export function preguntasSugeridas(pantalla: string): readonly string[] {
+  return PREGUNTAS_POR_PANTALLA[pantalla] ?? PREGUNTAS_GENERALES;
+}
 
 export function horaEnChile(ahora: Date = new Date()): number {
   const texto = new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", hour: "numeric", hourCycle: "h23" }).format(ahora);
