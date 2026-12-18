@@ -100,6 +100,8 @@ const primerNombre = (nombre: string) => nombre.trim().split(/\s+/)[0] ?? "";
 export const TEXTOS = {
   desconocido:
     "Hola. Este número no está registrado en la coordinación de viajes de la obra. Si trabajas en la obra, pide a la coordinación que agregue tu celular a tu ficha.",
+  sinNumero:
+    "Hola. Como usas nombre de usuario en WhatsApp, no me llegó tu número y no puedo saber quién eres. Avísale a la coordinación de viajes de la obra: cuando te escribamos a tu celular desde este número, ya te voy a reconocer.",
   sinViajes: "No tienes vuelos próximos registrados. Si crees que falta alguno, escríbeme qué pasa y se lo paso a la coordinación.",
   pidePasaje: "Mándame el código de reserva, el vuelo y la hora, o una foto o PDF del pasaje.",
   pasajeSinDatos:

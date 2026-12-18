@@ -95,57 +95,93 @@ function medioDe(tipo: "imagen" | "documento", crudo: unknown): Medio | null {
   };
 }
 
+/** Los mensajes crudos de un aviso del webhook, sin mirar todavía su forma. */
+function mensajesCrudos(cuerpo: unknown): Record<string, unknown>[] {
+  const raiz = objeto(cuerpo);
+  if (!raiz || raiz.object !== "whatsapp_business_account") return [];
+  const crudos: Record<string, unknown>[] = [];
+  for (const entrada of lista(raiz.entry)) {
+    for (const cambio of lista(objeto(entrada)?.changes)) {
+      for (const crudo of lista(objeto(objeto(cambio)?.value)?.messages)) {
+        const m = objeto(crudo);
+        if (m) crudos.push(m);
+      }
+    }
+  }
+  return crudos;
+}
+
 /**
  * Los mensajes que trae un aviso del webhook. Los avisos de estado (entregado,
  * leído) y todo lo que no tenga la forma esperada se dejan fuera sin error:
  * Meta tiene que recibir un 200 igual.
  */
 export function leerMensajes(cuerpo: unknown): MensajeEntrante[] {
-  const raiz = objeto(cuerpo);
-  if (!raiz || raiz.object !== "whatsapp_business_account") return [];
   const mensajes: MensajeEntrante[] = [];
-  for (const entrada of lista(raiz.entry)) {
-    for (const cambio of lista(objeto(entrada)?.changes)) {
-      const valor = objeto(objeto(cambio)?.value);
-      for (const crudo of lista(valor?.messages)) {
-        const m = objeto(crudo);
-        const id = texto(m?.id);
-        const de = texto(m?.from).replace(/\D/g, "");
-        if (!m || !id || id.length > 200 || !/^\d{6,20}$/.test(de)) continue;
-        const base = { id, de, accion: null, medio: null } as const;
-        switch (m.type) {
-          case "text":
-            mensajes.push({ ...base, tipo: "texto", texto: texto(objeto(m.text)?.body).slice(0, MAX_TEXTO) });
-            break;
-          case "button": {
-            // El botón de una plantilla.
-            const boton = objeto(m.button);
-            mensajes.push({ ...base, tipo: "boton", texto: texto(boton?.text).slice(0, 100), accion: leerAccion(boton?.payload) });
-            break;
-          }
-          case "interactive": {
-            // Un botón o una opción de un mensaje interactivo nuestro.
-            const interactivo = objeto(m.interactive);
-            const elegido = objeto(interactivo?.button_reply) ?? objeto(interactivo?.list_reply);
-            mensajes.push({ ...base, tipo: "boton", texto: texto(elegido?.title).slice(0, 100), accion: leerAccion(elegido?.id) });
-            break;
-          }
-          case "image": {
-            const medio = medioDe("imagen", m.image);
-            mensajes.push({ ...base, tipo: medio ? "imagen" : "otro", texto: texto(objeto(m.image)?.caption).slice(0, MAX_TEXTO), medio });
-            break;
-          }
-          case "document": {
-            const medio = medioDe("documento", m.document);
-            mensajes.push({ ...base, tipo: medio ? "documento" : "otro", texto: texto(objeto(m.document)?.caption).slice(0, MAX_TEXTO), medio });
-            break;
-          }
-          default:
-            // Audio, stickers, ubicación, reacciones: se anotan sin contenido.
-            mensajes.push({ ...base, tipo: "otro", texto: "" });
-        }
+  for (const m of mensajesCrudos(cuerpo)) {
+    const id = texto(m.id);
+    const de = texto(m.from).replace(/\D/g, "");
+    if (!id || id.length > 200 || !/^\d{6,20}$/.test(de)) continue;
+    const base = { id, de, accion: null, medio: null } as const;
+    switch (m.type) {
+      case "text":
+        mensajes.push({ ...base, tipo: "texto", texto: texto(objeto(m.text)?.body).slice(0, MAX_TEXTO) });
+        break;
+      case "button": {
+        // El botón de una plantilla.
+        const boton = objeto(m.button);
+        mensajes.push({ ...base, tipo: "boton", texto: texto(boton?.text).slice(0, 100), accion: leerAccion(boton?.payload) });
+        break;
       }
+      case "interactive": {
+        // Un botón o una opción de un mensaje interactivo nuestro.
+        const interactivo = objeto(m.interactive);
+        const elegido = objeto(interactivo?.button_reply) ?? objeto(interactivo?.list_reply);
+        mensajes.push({ ...base, tipo: "boton", texto: texto(elegido?.title).slice(0, 100), accion: leerAccion(elegido?.id) });
+        break;
+      }
+      case "image": {
+        const medio = medioDe("imagen", m.image);
+        mensajes.push({ ...base, tipo: medio ? "imagen" : "otro", texto: texto(objeto(m.image)?.caption).slice(0, MAX_TEXTO), medio });
+        break;
+      }
+      case "document": {
+        const medio = medioDe("documento", m.document);
+        mensajes.push({ ...base, tipo: medio ? "documento" : "otro", texto: texto(objeto(m.document)?.caption).slice(0, MAX_TEXTO), medio });
+        break;
+      }
+      default:
+        // Audio, stickers, ubicación, reacciones: se anotan sin contenido.
+        mensajes.push({ ...base, tipo: "otro", texto: "" });
     }
   }
   return mensajes;
+}
+
+/**
+ * Un mensaje de alguien que usa nombre de usuario en WhatsApp. Si no hubo
+ * contacto con su teléfono en los últimos 30 días, Meta no manda el número
+ * (`from`) sino un identificador propio de este negocio (`from_user_id`, del
+ * tipo «CL.1349…»). Sin número no se sabe quién es: el bot no reconoce a nadie
+ * por ese identificador y la base exige un número (migración 017).
+ */
+export type MensajeSinNumero = { id: string; usuario: string };
+
+/** El identificador de Meta: país, punto y hasta 128 letras o dígitos. */
+export const IDENTIFICADOR_DE_USUARIO = /^[A-Z]{2}\.[0-9A-Za-z.]{1,140}$/;
+
+/**
+ * Los mensajes que llegaron sin número y con identificador. Si trae los dos,
+ * no está aquí: `leerMensajes` lo atiende por el número. Uno por persona.
+ */
+export function leerSinNumero(cuerpo: unknown): MensajeSinNumero[] {
+  const vistos = new Map<string, MensajeSinNumero>();
+  for (const m of mensajesCrudos(cuerpo)) {
+    const id = texto(m.id);
+    const usuario = texto(m.from_user_id).trim();
+    if (!id || id.length > 200 || texto(m.from).replace(/\D/g, "")) continue;
+    if (!IDENTIFICADOR_DE_USUARIO.test(usuario) || vistos.has(usuario)) continue;
+    vistos.set(usuario, { id, usuario });
+  }
+  return [...vistos.values()];
 }

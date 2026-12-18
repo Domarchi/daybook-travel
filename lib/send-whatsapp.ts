@@ -11,6 +11,8 @@
 //
 // El token no se guarda en el repositorio ni se escribe en ningún registro.
 
+import { IDENTIFICADOR_DE_USUARIO } from "./whatsapp-entrada.ts";
+
 export type CuentaDeWhatsapp = {
   token: string;
   /** El id del número que envía, no el número mismo. */
@@ -76,6 +78,16 @@ async function publicar(
 ): Promise<string | null> {
   const destino = soloDigitos(para);
   if (!destino) throw new Error("El mensaje de WhatsApp no tiene destinatario.");
+  return publicarA(cuenta, { to: destino }, cuerpo, fetchImpl);
+}
+
+/** Manda a un número (`to`) o a un identificador de usuario de Meta (`recipient`). */
+async function publicarA(
+  cuenta: CuentaDeWhatsapp,
+  destinatario: { to: string } | { recipient_type: "individual"; recipient: string },
+  cuerpo: Record<string, unknown>,
+  fetchImpl: typeof fetch,
+): Promise<string | null> {
   const respuesta = await fetchImpl(
     `https://graph.facebook.com/${VERSION_DE_LA_API}/${encodeURIComponent(cuenta.numeroId)}/messages`,
     {
@@ -84,7 +96,7 @@ async function publicar(
         Authorization: `Bearer ${cuenta.token}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ messaging_product: "whatsapp", to: destino, ...cuerpo }),
+      body: JSON.stringify({ messaging_product: "whatsapp", ...destinatario, ...cuerpo }),
       signal: AbortSignal.timeout(15_000),
     },
   );
@@ -134,6 +146,21 @@ export async function enviarPorWhatsapp(
 /** Texto libre. Solo dentro de las 24 horas desde el último mensaje de la persona. */
 export async function enviarTexto(cuenta: CuentaDeWhatsapp, para: string, texto: string, fetchImpl: typeof fetch = fetch) {
   return publicar(cuenta, para, { type: "text", text: { preview_url: false, body: cortar(texto, MAX_TEXTO) } }, fetchImpl);
+}
+
+/**
+ * Texto libre a quien escribió con nombre de usuario y sin número: se le
+ * contesta a su identificador de Meta («CL.1349…»), no a un teléfono. Solo
+ * dentro de las 24 horas, como cualquier texto libre.
+ */
+export async function enviarTextoAUsuario(cuenta: CuentaDeWhatsapp, usuario: string, texto: string, fetchImpl: typeof fetch = fetch) {
+  if (!IDENTIFICADOR_DE_USUARIO.test(usuario)) throw new Error("El identificador de WhatsApp no es válido.");
+  return publicarA(
+    cuenta,
+    { recipient_type: "individual", recipient: usuario },
+    { type: "text", text: { preview_url: false, body: cortar(texto, MAX_TEXTO) } },
+    fetchImpl,
+  );
 }
 
 /** Hasta tres botones de respuesta. Solo dentro de las 24 horas. */

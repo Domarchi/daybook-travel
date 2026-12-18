@@ -3,7 +3,7 @@
 // lib/whatsapp-handler.ts (firma, forma) y lib/whatsapp-bot.ts (la conversación).
 import { after } from "next/server";
 import { manejarVerificacion, manejarWebhook } from "@/lib/whatsapp-handler";
-import { entorno, procesarMensaje } from "../_dependencias";
+import { entorno, procesarMensaje, responderSinNumero } from "../_dependencias";
 
 export const dynamic = "force-dynamic";
 // pdf.js necesita Node, no el entorno ligero.
@@ -20,6 +20,7 @@ export function POST(request: Request) {
     request,
     entorno: entorno(),
     procesar: procesarMensaje,
+    responderSinNumero,
     enDiferido: (tarea) => after(tarea),
   });
 }
