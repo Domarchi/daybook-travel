@@ -8,7 +8,7 @@ import { despacharAvisos, manejarDespacho, manejarVerificacion, manejarWebhook }
 import { accion } from "./whatsapp-entrada.ts";
 import { manejarRecordatorios } from "./recordatorios-handler.ts";
 import type { MensajeDeWhatsapp } from "./send-whatsapp.ts";
-import { enviarBotones, enviarLista, enviarPorWhatsapp } from "./send-whatsapp.ts";
+import { enviarBotones, enviarLista, enviarPorWhatsapp, enviarTextoAUsuario } from "./send-whatsapp.ts";
 
 const V1 = "11111111-1111-4111-8111-111111111111";
 const V2 = "22222222-2222-4222-8222-222222222222";
@@ -186,6 +186,71 @@ test("el webhook exige la firma, responde al tiro y atiende después, de a uno",
   assert.deepEqual(atendidos, [], "responde antes de atender");
   await (pendiente as unknown as () => Promise<void>)();
   assert.deepEqual(atendidos, ["m1", "m2"]);
+});
+
+test("a quien escribe sin número se le contesta a su identificador, y queda registrado sin datos", async () => {
+  const cuerpo = JSON.stringify({
+    object: "whatsapp_business_account",
+    entry: [{ changes: [{ value: { messages: [
+      { id: "s1", from_user_id: "CL.13491208655302741918", type: "text", text: { body: "hola" } },
+      { id: "m1", from: "56911111111", type: "text", text: { body: "hola" } },
+    ] } }] }],
+  });
+  const firma = "sha256=" + createHmac("sha256", ENTORNO.WHATSAPP_APP_SECRET).update(cuerpo).digest("hex");
+  const tareas: (() => Promise<void>)[] = [];
+  const eventos: { evento: string; datos: Record<string, unknown> }[] = [];
+  const contestados: string[] = [];
+  const atendidos: string[] = [];
+  const respuesta = await manejarWebhook({
+    request: new Request("https://x/api/whatsapp/webhook", { method: "POST", body: cuerpo, headers: { "x-hub-signature-256": firma } }),
+    entorno: ENTORNO,
+    procesar: async (m: { id: string }) => void atendidos.push(m.id),
+    responderSinNumero: async (usuario) => {
+      contestados.push(usuario);
+      if (contestados.length > 1) throw new Error("no debería repetirse");
+    },
+    enDiferido: (tarea) => void tareas.push(tarea),
+    registrar: (evento, datos) => void eventos.push({ evento, datos }),
+  });
+  assert.deepEqual(await respuesta.json(), { recibidos: 1, sinNumero: 1 });
+  assert.deepEqual(eventos, [{ evento: "whatsapp_sin_numero", datos: { cantidad: 1 } }], "solo la cantidad, sin el identificador");
+  for (const tarea of tareas) await tarea();
+  assert.deepEqual(contestados, ["CL.13491208655302741918"]);
+  assert.deepEqual(atendidos, ["m1"], "el que trae número se atiende como siempre");
+
+  // Si la respuesta falla, se anota el motivo y no se cae el resto.
+  const tareasConFalla: (() => Promise<void>)[] = [];
+  const fallas: string[] = [];
+  await manejarWebhook({
+    request: new Request("https://x/api/whatsapp/webhook", { method: "POST", body: cuerpo, headers: { "x-hub-signature-256": firma } }),
+    entorno: ENTORNO,
+    procesar: async () => {},
+    responderSinNumero: async () => {
+      throw new Error("WhatsApp rechazó el envío (HTTP 400).");
+    },
+    enDiferido: (tarea) => void tareasConFalla.push(tarea),
+    registrar: (evento) => void fallas.push(evento),
+  });
+  for (const tarea of tareasConFalla) await tarea();
+  assert.deepEqual(fallas, ["whatsapp_sin_numero", "whatsapp_sin_numero_fallo", "whatsapp_mensaje"]);
+});
+
+test("el texto a un identificador va en «recipient», no en «to», y no acepta cualquier cosa", async () => {
+  const cuerpos: Record<string, unknown>[] = [];
+  const falso = (async (_url: string, init: RequestInit) => {
+    cuerpos.push(JSON.parse(String(init.body)));
+    return new Response(JSON.stringify({ messages: [{ id: "wamid.2" }] }), { status: 200 });
+  }) as unknown as typeof fetch;
+  assert.equal(await enviarTextoAUsuario({ token: "t", numeroId: "1" }, "CL.13491208655302741918", "Hola", falso), "wamid.2");
+  assert.deepEqual(cuerpos[0], {
+    messaging_product: "whatsapp",
+    recipient_type: "individual",
+    recipient: "CL.13491208655302741918",
+    type: "text",
+    text: { preview_url: false, body: "Hola" },
+  });
+  await assert.rejects(enviarTextoAUsuario({ token: "t", numeroId: "1" }, "56911111111", "Hola", falso), /no es válido/);
+  assert.equal(cuerpos.length, 1, "lo inválido no sale");
 });
 
 test("las plantillas con botones y los mensajes interactivos van como los espera Meta", async () => {

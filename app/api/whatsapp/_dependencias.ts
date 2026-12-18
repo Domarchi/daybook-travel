@@ -10,8 +10,8 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { crearCliente } from "@/lib/bita-agente";
 import { MODELO_POR_OMISION } from "@/lib/bita-config";
 import { aTexto, extraerDocumento } from "@/lib/bita-documento";
-import { descargarMedio, enviarBotones, enviarLista, enviarPorWhatsapp, enviarTexto } from "@/lib/send-whatsapp";
-import { atenderMensaje, type DependenciasDelBot, type Recepcion, type ViajesDelBot } from "@/lib/whatsapp-bot";
+import { descargarMedio, enviarBotones, enviarLista, enviarPorWhatsapp, enviarTexto, enviarTextoAUsuario } from "@/lib/send-whatsapp";
+import { atenderMensaje, TEXTOS, type DependenciasDelBot, type Recepcion, type ViajesDelBot } from "@/lib/whatsapp-bot";
 import { cuentaDe, iaDiaria, idiomaDe, plantillasDe, tieneIa, type EntornoDelBot } from "@/lib/whatsapp-config";
 import type { MensajeEntrante } from "@/lib/whatsapp-entrada";
 import { despacharAvisos, type CuentaDelDespacho } from "@/lib/whatsapp-handler";
@@ -137,6 +137,16 @@ export function dependenciasDelBot(): DependenciasDelBot {
 }
 
 export const procesarMensaje = (mensaje: MensajeEntrante) => atenderMensaje(mensaje, dependenciasDelBot());
+
+/**
+ * A quien escribió sin número (nombre de usuario de WhatsApp) se le contesta a
+ * su identificador. No se anota en la base: `whatsapp_messages` exige un número.
+ */
+export function responderSinNumero(usuario: string) {
+  const cuenta = cuentaDe(entorno());
+  if (!cuenta) throw new Error("Falta la cuenta de WhatsApp.");
+  return enviarTextoAUsuario(cuenta, usuario, TEXTOS.sinNumero);
+}
 
 /** ¿Se puede despachar? La cuenta de WhatsApp y la llave de servicio. */
 export function despachoListo(): boolean {

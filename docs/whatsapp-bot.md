@@ -50,6 +50,8 @@ Lo escrito vive en `lib/whatsapp-bot.ts`, con todo lo externo inyectado. Las pru
 
 **Un número desconocido** recibe «Este número no está registrado…» y el mensaje queda guardado sin persona. El número se compara con `people.phone`, solo con los dígitos. Un número que está en dos fichas activas no se atribuye a ninguna.
 
+**Quien usa nombre de usuario en WhatsApp puede llegar sin número.** Desde 2026 Meta omite el número (`from`) cuando la persona tiene nombre de usuario y no hubo contacto con su teléfono en los últimos 30 días (ni mensaje nuestro a su celular ni de su celular a nosotros), y manda en cambio un identificador propio de este negocio (`from_user_id`, del tipo «CL.1349…»). Sin número no se sabe quién es, y `whatsapp_messages` exige un número (migración 017), así que ese mensaje **no se guarda ni se atiende**: `leerSinNumero` (`lib/whatsapp-entrada.ts`) lo separa, el webhook anota `whatsapp_sin_numero` con la cantidad (nunca el identificador) y le contesta a ese identificador, por `recipient` en vez de `to` (`enviarTextoAUsuario`), que no se le pudo reconocer y que avise a la coordinación. En cuanto le llega algo nuestro a su celular (un recordatorio o un aviso), Meta vuelve a mandar su número durante 30 días y el bot lo reconoce como siempre. Si algún día hace falta reconocerlo por el identificador, eso pide una migración nueva que guarde el identificador en la ficha.
+
 **Audio, stickers y ubicación** reciben «Por ahora solo leo texto, fotos y PDF».
 
 Dentro de las 24 horas desde el último mensaje del trabajador, el bot contesta con texto y con mensajes interactivos (botones y listas). Esas respuestas no necesitan plantilla y no se cobran. Fuera de esa ventana, solo puede escribir con plantillas aprobadas.

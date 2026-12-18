@@ -9,7 +9,7 @@
 // Todo falla cerrado: sin la configuración, 503; con una firma o un token que
 // no calzan, 401/403. Las respuestas no traen nombres ni números.
 
-import { firmaValida, leerMensajes, type MensajeEntrante } from "./whatsapp-entrada.ts";
+import { firmaValida, leerMensajes, leerSinNumero, type MensajeEntrante } from "./whatsapp-entrada.ts";
 import { leerCola, planDeEnvio, type Cierre, type Envio, type Plantillas } from "./whatsapp-avisos.ts";
 import { webhookListo, type EntornoDelBot } from "./whatsapp-config.ts";
 
@@ -38,12 +38,18 @@ export async function manejarWebhook({
   entorno,
   procesar,
   enDiferido,
+  responderSinNumero,
   registrar = (evento, datos) => console.info(JSON.stringify({ evento, ...datos })),
 }: {
   request: Request;
   entorno: EntornoDelBot;
   /** Atiende un mensaje (lib/whatsapp-bot.ts). */
   procesar: (mensaje: MensajeEntrante) => Promise<unknown>;
+  /**
+   * Contesta a quien escribió con nombre de usuario y sin número (ver
+   * `leerSinNumero`): no se le puede reconocer, pero no se le deja sin respuesta.
+   */
+  responderSinNumero?: (usuario: string) => Promise<unknown>;
   /** Corre después de responder (`after` de Next). Meta reintenta si se tarda. */
   enDiferido: (tarea: () => Promise<void>) => void;
   registrar?: (evento: string, datos: Record<string, unknown>) => void;
@@ -64,6 +70,22 @@ export async function manejarWebhook({
     return json({ error: "Cuerpo no válido." }, 400);
   }
   const mensajes = leerMensajes(datos);
+  const sinNumero = leerSinNumero(datos);
+  if (sinNumero.length) {
+    // Solo la cantidad: el identificador también es un dato de la persona.
+    registrar("whatsapp_sin_numero", { cantidad: sinNumero.length });
+    if (responderSinNumero) {
+      enDiferido(async () => {
+        for (const { usuario } of sinNumero) {
+          try {
+            await responderSinNumero(usuario);
+          } catch (error) {
+            registrar("whatsapp_sin_numero_fallo", { motivo: error instanceof Error ? error.message.slice(0, 120) : "error" });
+          }
+        }
+      });
+    }
+  }
   if (mensajes.length) {
     enDiferido(async () => {
       // De a uno y en orden: dos mensajes seguidos de la misma persona dependen del anterior.
@@ -77,7 +99,7 @@ export async function manejarWebhook({
       }
     });
   }
-  return json({ recibidos: mensajes.length });
+  return json(sinNumero.length ? { recibidos: mensajes.length, sinNumero: sinNumero.length } : { recibidos: mensajes.length });
 }
 
 // ---------------------------------------------------------------------------

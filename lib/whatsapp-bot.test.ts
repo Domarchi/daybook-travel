@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import test from "node:test";
-import { accion, firmaValida, leerAccion, leerMensajes, type MensajeEntrante } from "./whatsapp-entrada.ts";
+import { accion, firmaValida, leerAccion, leerMensajes, leerSinNumero, type MensajeEntrante } from "./whatsapp-entrada.ts";
 import { enmascararMensaje, extraerDatos } from "./whatsapp-mascara.ts";
 import { crearLector, interpretarLectura, lineasDeViajes } from "./whatsapp-ia.ts";
 import { atenderMensaje, fechaLarga, TEXTOS, textoDeVuelos, type DependenciasDelBot, type Espera, type ViajeDelBot } from "./whatsapp-bot.ts";
@@ -61,6 +61,22 @@ test("lee texto, botones de plantilla, respuestas interactivas, fotos y PDF; dej
   assert.equal(mensajes[4].medio?.nombre, "..pasaje.pdf", "sin barras en el nombre");
   assert.deepEqual(leerMensajes({ object: "page" }), []);
   assert.deepEqual(leerMensajes(null), []);
+});
+
+test("con nombre de usuario y sin número: no se atiende como mensaje, pero tampoco se pierde", () => {
+  const cuerpo = aviso([
+    // Meta omite `from` y manda el identificador del negocio (`from_user_id`).
+    { id: "s1", from_user_id: "CL.13491208655302741918", type: "text", text: { body: "hola" } },
+    { id: "s2", from_user_id: "CL.13491208655302741918", type: "text", text: { body: "¿estás?" } },
+    // Con número y con identificador: se atiende por el número, como siempre.
+    { id: "s3", from: "56911111111", from_user_id: "CL.99999999999999999999", type: "text", text: { body: "hola" } },
+    { id: "s4", from_user_id: "no es un identificador", type: "text", text: { body: "x" } },
+    { from_user_id: "CL.1", type: "text", text: { body: "sin id" } },
+  ]);
+  assert.deepEqual(leerMensajes(cuerpo).map((m) => m.id), ["s3"]);
+  assert.deepEqual(leerSinNumero(cuerpo), [{ id: "s1", usuario: "CL.13491208655302741918" }], "uno por persona");
+  assert.deepEqual(leerSinNumero({ object: "page" }), []);
+  assert.deepEqual(leerSinNumero(null), []);
 });
 
 test("el enmascarado quita nombre, RUT, teléfono, correo y montos, y cambia código y vuelo por marcas", () => {
