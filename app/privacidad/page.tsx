@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import BrandIdentity from "@/components/ui/brand-identity";
+import { responsableDelTratamiento } from "@/lib/responsable";
 
 // La política de privacidad. Pública y sin sesión: Meta la exige para publicar
 // la app del bot de WhatsApp, y es la que se le muestra a un trabajador que
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   description: "Qué datos usa Daybook Travel, para qué y con quién se comparten.",
 };
 
-const ACTUALIZADA = "17 de diciembre de 2026";
+const ACTUALIZADA = "20 de diciembre de 2026";
 
 function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
@@ -26,6 +27,9 @@ function Lista({ children }: { children: React.ReactNode }) {
 }
 
 export default function Page() {
+  // Se lee al compilar: el nombre no está en el repositorio (ver lib/responsable.ts).
+  const responsable = responsableDelTratamiento(process.env.PRIVACIDAD_RESPONSABLE);
+
   return (
     <main className="grid min-h-screen grid-rows-[auto_1fr] bg-bg px-4 pb-10">
       <header className="mx-auto flex w-full max-w-[680px] min-h-16 items-center border-b border-line py-3">
@@ -118,6 +122,16 @@ export default function Page() {
             conserva constancia de que se hizo.
           </p>
         </Seccion>
+
+        {responsable ? (
+          <Seccion titulo="Responsable de los datos">
+            <p>
+              El responsable del tratamiento de los datos de Daybook Travel es{" "}
+              <strong className="text-foreground">{responsable}</strong>, que opera la aplicación para la
+              coordinación de traslados de la obra.
+            </p>
+          </Seccion>
+        ) : null}
 
         <Seccion titulo="Contacto">
           <p>
